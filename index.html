@@ -249,6 +249,55 @@ textarea.form-input{height:auto;padding:10px 14px;resize:vertical;min-height:60p
 .star-btn{font-size:24px;cursor:pointer;opacity:.4;transition:var(--transition);background:none;border:none;padding:0;font-family:inherit}
 .star-btn.active{opacity:1}
 .star-btn:active{transform:scale(1.2)}
+/* 全部记录视图 */
+.view-toggle-row{display:flex;gap:4px;margin:0 0 12px;background:var(--card);border-radius:20px;padding:3px;border:1px solid var(--border)}
+.view-toggle-btn{flex:1;padding:7px 12px;border-radius:18px;border:none;background:transparent;color:var(--text-secondary);font-size:13px;cursor:pointer;transition:var(--transition);font-family:inherit;white-space:nowrap}
+.view-toggle-btn.active{background:var(--accent);color:white}
+.view-toggle-btn:active{transform:scale(.96)}
+.all-records-panel{display:none}
+.all-records-panel.active{display:block}
+.range-filters{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.range-filter{padding:5px 12px;border-radius:16px;font-size:11px;border:1px solid var(--border);background:transparent;color:var(--text-secondary);cursor:pointer;transition:var(--transition);font-family:inherit}
+.range-filter.active{border-color:var(--accent3);background:rgba(0,210,211,.1);color:var(--accent3)}
+.range-filter:active{transform:scale(.95)}
+.date-range-row{display:none;gap:8px;align-items:center;margin-bottom:10px}
+.date-range-row.active{display:flex}
+.date-range-input{flex:1;height:36px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);padding:0 10px;font-size:13px;outline:none;font-family:inherit}
+.date-range-input:focus{border-color:var(--accent3)}
+.date-range-sep{color:var(--text-muted);font-size:13px;flex-shrink:0}
+.reimburse-filter{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.reimburse-chip{padding:5px 12px;border-radius:16px;font-size:11px;border:1px solid var(--border);background:transparent;color:var(--text-secondary);cursor:pointer;transition:var(--transition);font-family:inherit}
+.reimburse-chip.active{border-color:var(--accent4);background:rgba(255,107,107,.1);color:var(--accent4)}
+.reimburse-chip:active{transform:scale(.95)}
+.records-summary{margin-bottom:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--text-secondary);background:var(--card);padding:10px 14px;border-radius:var(--radius-sm);border:1px solid var(--border)}
+.records-summary .sum-item{display:flex;flex-direction:column;gap:2px}
+.records-summary .sum-num{font-size:16px;font-weight:700;color:var(--accent3)}
+.records-summary .sum-num.warn{color:var(--accent4)}
+.records-summary .sum-label{font-size:10px;color:var(--text-muted)}
+.records-list-wrapper{max-height:380px;overflow-y:auto;background:var(--card);border-radius:var(--radius-sm);border:1px solid var(--border)}
+.records-list-table{width:100%;border-collapse:collapse;font-size:12px}
+.records-list-table th{text-align:left;padding:8px 6px;color:var(--text-muted);font-size:11px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--card);z-index:1}
+.records-list-table td{padding:10px 6px;border-bottom:1px solid var(--border);color:var(--text)}
+.records-list-table .amt-col{text-align:right;font-weight:600;color:var(--accent3);white-space:nowrap}
+.records-list-table .date-col{white-space:nowrap;color:var(--text-secondary)}
+.records-list-table .cat-col{white-space:nowrap}
+.records-list-table .note-col{max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-secondary)}
+.records-list-table .reimburse-col{white-space:nowrap}
+.records-list-table .reimburse-tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600}
+.records-list-table .reimburse-tag.yes{background:rgba(0,214,143,.15);color:var(--success)}
+.records-list-table .reimburse-tag.no{background:rgba(255,107,107,.12);color:var(--accent4)}
+.records-list-table .del-col{text-align:center;width:28px}
+.records-list-table .mini-del{width:22px;height:22px;border-radius:6px;border:none;background:transparent;color:var(--text-muted);font-size:12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.records-list-table .mini-del:active{background:rgba(255,71,87,.15);color:var(--danger)}
+.all-records-empty{text-align:center;padding:30px 20px;color:var(--text-muted);font-size:13px}
+/* 全部记录列表（待办/饮食） */
+.all-records-list{display:flex;flex-direction:column;gap:6px;max-height:400px;overflow-y:auto}
+.all-records-item{background:var(--card);border-radius:var(--radius-sm);padding:12px 14px;border:1px solid var(--border);display:flex;align-items:center;gap:10px;animation:slideIn .25s ease}
+.all-records-item .ari-date{font-size:11px;color:var(--text-muted);white-space:nowrap;min-width:60px}
+.all-records-item .ari-content{flex:1;min-width:0}
+.all-records-item .ari-text{font-size:14px;color:var(--text);line-height:1.4}
+.all-records-item .ari-meta{display:flex;gap:5px;margin-top:4px;flex-wrap:wrap}
+.all-records-item .ari-amount{font-size:15px;font-weight:700;white-space:nowrap}
 @media(min-width:431px){.app-shell,.bottom-bar-inner{border-left:1px solid var(--border);border-right:1px solid var(--border)}}
 </style>
 </head>
@@ -276,19 +325,19 @@ textarea.form-input{height:auto;padding:10px 14px;resize:vertical;min-height:60p
   </div>
 
   <!-- 待办 -->
-  <div id="todoView"><div class="filter-tabs" id="filterTabs"><button class="filter-tab active" data-filter="all">全部</button><button class="filter-tab" data-filter="active">未完成</button><button class="filter-tab" data-filter="done">已完成</button></div><div class="progress-section"><div class="progress-header"><span id="progressLabel">今日进度</span><span class="progress-percent" id="progressPercent">0%</span></div><div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div></div><div class="stats-grid" id="statsGrid"><div class="stat-card"><div class="stat-num" id="totalCount">0</div><div class="stat-label">全部待办</div></div><div class="stat-card"><div class="stat-num" id="doneCount">0</div><div class="stat-label">已完成</div></div></div><div class="todo-list" id="todoList"></div><div class="input-section"><div class="input-row"><input type="text" class="todo-input" id="todoInput" placeholder="添加新的待办..." autocomplete="off"><button class="add-btn" id="addBtn">+</button></div><div class="options-row" id="priorityRow"><span class="pill p-high" data-priority="high">高</span><span class="pill p-mid selected" data-priority="mid">中</span><span class="pill p-low" data-priority="low">低</span></div><div class="options-row" id="tagRow"><span class="pill" data-tag="工作">工作</span><span class="pill selected" data-tag="个人">个人</span><span class="pill" data-tag="学习">学习</span><span class="pill" data-tag="健康">健康</span><span class="pill" data-tag="其他">其他</span></div></div></div>
+  <div id="todoView"><div class="view-toggle-row" id="todoViewToggle"><button class="view-toggle-btn active" data-mode="day">按日查看</button><button class="view-toggle-btn" data-mode="all">全部记录</button></div><div id="todoDayView"><div class="filter-tabs" id="filterTabs"><button class="filter-tab active" data-filter="all">全部</button><button class="filter-tab" data-filter="active">未完成</button><button class="filter-tab" data-filter="done">已完成</button></div><div class="progress-section"><div class="progress-header"><span id="progressLabel">今日进度</span><span class="progress-percent" id="progressPercent">0%</span></div><div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div></div><div class="stats-grid" id="statsGrid"><div class="stat-card"><div class="stat-num" id="totalCount">0</div><div class="stat-label">全部待办</div></div><div class="stat-card"><div class="stat-num" id="doneCount">0</div><div class="stat-label">已完成</div></div></div><div class="todo-list" id="todoList"></div></div><div id="todoAllView" class="all-records-panel"><div class="range-filters" id="todoRangeFilters"><button class="range-filter active" data-range="month">本月</button><button class="range-filter" data-range="quarter">本季</button><button class="range-filter" data-range="year">本年</button><button class="range-filter" data-range="all">全部</button><button class="range-filter" data-range="custom">自定义</button></div><div class="date-range-row" id="todoDateRange"><input type="date" class="date-range-input" id="todoRangeStart"><span class="date-range-sep">至</span><input type="date" class="date-range-input" id="todoRangeEnd"></div><div class="filter-tabs" id="todoAllFilters" style="margin-bottom:10px"><button class="filter-tab active" data-tfilter="all">全部</button><button class="filter-tab" data-tfilter="active">未完成</button><button class="filter-tab" data-tfilter="done">已完成</button></div><div class="records-summary" id="todoRecordsSummary"><div class="sum-item"><span class="sum-label">全部待办</span><span class="sum-num" id="todoSumTotal">0</span></div><div class="sum-item"><span class="sum-label">已完成</span><span class="sum-num" id="todoSumDone">0</span></div><div class="sum-item"><span class="sum-label">未完成</span><span class="sum-num warn" id="todoSumActive">0</span></div></div><div class="all-records-list" id="todoAllList"></div></div><div class="input-section"><div class="input-row"><input type="text" class="todo-input" id="todoInput" placeholder="添加新的待办..." autocomplete="off"><button class="add-btn" id="addBtn">+</button></div><div class="options-row" id="priorityRow"><span class="pill p-high" data-priority="high">高</span><span class="pill p-mid selected" data-priority="mid">中</span><span class="pill p-low" data-priority="low">低</span></div><div class="options-row" id="tagRow"><span class="pill" data-tag="工作">工作</span><span class="pill selected" data-tag="个人">个人</span><span class="pill" data-tag="学习">学习</span><span class="pill" data-tag="健康">健康</span><span class="pill" data-tag="其他">其他</span></div></div></div>
 
   <!-- 闹钟 -->
   <div id="alarmView" class="alarm-view" style="display:none"><div class="module-header"><span class="module-title">⏰ 我的闹钟</span><button class="add-circle-btn orange" id="alarmAddBtn">+</button></div><div class="alarm-list" id="alarmList"></div></div>
 
   <!-- 记账 -->
-  <div id="expenseView" class="expense-view" style="display:none"><div class="module-header"><span class="module-title">💰 记账</span><button class="add-circle-btn green" id="expenseAddBtn">+</button></div><div class="stats-grid" id="expenseStats"><div class="stat-card"><div class="stat-num" id="expenseTotal" style="background:linear-gradient(135deg,#00d68f,#7bed9f);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">¥0</div><div class="stat-label">今日支出</div></div><div class="stat-card"><div class="stat-num" id="expenseMonth" style="background:linear-gradient(135deg,#00d2d3,#7efff5);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">¥0</div><div class="stat-label">本月支出</div></div></div><div class="expense-list" id="expenseList"></div></div>
+  <div id="expenseView" class="expense-view" style="display:none"><div class="module-header"><span class="module-title">💰 记账</span><button class="add-circle-btn green" id="expenseAddBtn">+</button></div><div class="view-toggle-row" id="expenseViewToggle"><button class="view-toggle-btn active" data-mode="day">按日查看</button><button class="view-toggle-btn" data-mode="all">全部记录</button></div><div id="expenseDayView"><div class="stats-grid" id="expenseStats"><div class="stat-card"><div class="stat-num" id="expenseTotal" style="background:linear-gradient(135deg,#00d68f,#7bed9f);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">¥0</div><div class="stat-label">今日支出</div></div><div class="stat-card"><div class="stat-num" id="expenseMonth" style="background:linear-gradient(135deg,#00d2d3,#7efff5);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">¥0</div><div class="stat-label">本月支出</div></div></div><div class="expense-list" id="expenseList"></div></div><div id="expenseAllView" class="all-records-panel"><div class="range-filters" id="expenseRangeFilters"><button class="range-filter active" data-range="month">本月</button><button class="range-filter" data-range="quarter">本季</button><button class="range-filter" data-range="year">本年</button><button class="range-filter" data-range="all">全部</button><button class="range-filter" data-range="custom">自定义</button></div><div class="date-range-row" id="expenseDateRange"><input type="date" class="date-range-input" id="expRangeStart"><span class="date-range-sep">至</span><input type="date" class="date-range-input" id="expRangeEnd"></div><div class="reimburse-filter" id="expenseReimburseFilter"><button class="reimburse-chip active" data-rf="all">全部</button><button class="reimburse-chip" data-rf="no">未报销</button><button class="reimburse-chip" data-rf="yes">已报销</button></div><div class="records-summary" id="expenseRecordsSummary"><div class="sum-item"><span class="sum-label">总支出</span><span class="sum-num" id="expSumTotal">¥0</span></div><div class="sum-item"><span class="sum-label">记录数</span><span class="sum-num" id="expSumCount">0</span></div><div class="sum-item"><span class="sum-label">已报销</span><span class="sum-num" id="expSumReim">¥0</span></div><div class="sum-item"><span class="sum-label">未报销</span><span class="sum-num warn" id="expSumUnreim">¥0</span></div></div><div class="records-list-wrapper"><table class="records-list-table"><thead><tr><th>日期</th><th>分类</th><th>金额</th><th>备注</th><th>报销</th><th class="del-col"></th></tr></thead><tbody id="expenseRecordsBody"></tbody></table><div class="all-records-empty" id="expenseRecordsEmpty" style="display:none">暂无匹配记录</div></div></div></div>
 
   <!-- 舞蹈 -->
   <div id="danceView" class="dance-view" style="display:none"><div class="module-header"><span class="module-title">💃 舞蹈记录</span><button class="add-circle-btn pink" id="danceAddBtn">+</button></div><div class="dance-list" id="danceList"></div></div>
 
   <!-- 热量 -->
-  <div id="calorieView" class="calorie-view" style="display:none"><div class="module-header"><span class="module-title">🍽️ 饮食热量</span><button class="add-circle-btn blue" id="calorieAddBtn">+</button></div><div class="stats-grid" id="calStats"><div class="stat-card"><div class="stat-num" id="calTotal" style="background:linear-gradient(135deg,#ff6b6b,#ee5a24);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">0</div><div class="stat-label">今日摄入 (kcal)</div></div><div class="stat-card"><div class="stat-num" id="calCount" style="background:linear-gradient(135deg,#f368e0,#feca57);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">0</div><div class="stat-label">记录条数</div></div></div><div class="calorie-list" id="calorieList"></div></div>
+  <div id="calorieView" class="calorie-view" style="display:none"><div class="module-header"><span class="module-title">🍽️ 饮食热量</span><button class="add-circle-btn blue" id="calorieAddBtn">+</button></div><div class="view-toggle-row" id="calViewToggle"><button class="view-toggle-btn active" data-mode="day">按日查看</button><button class="view-toggle-btn" data-mode="all">全部记录</button></div><div id="calDayView"><div class="stats-grid" id="calStats"><div class="stat-card"><div class="stat-num" id="calTotal" style="background:linear-gradient(135deg,#ff6b6b,#ee5a24);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">0</div><div class="stat-label">今日摄入 (kcal)</div></div><div class="stat-card"><div class="stat-num" id="calCount" style="background:linear-gradient(135deg,#f368e0,#feca57);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">0</div><div class="stat-label">记录条数</div></div></div><div class="calorie-list" id="calorieList"></div></div><div id="calAllView" class="all-records-panel"><div class="range-filters" id="calRangeFilters"><button class="range-filter active" data-range="month">本月</button><button class="range-filter" data-range="quarter">本季</button><button class="range-filter" data-range="year">本年</button><button class="range-filter" data-range="all">全部</button><button class="range-filter" data-range="custom">自定义</button></div><div class="date-range-row" id="calDateRange"><input type="date" class="date-range-input" id="calRangeStart"><span class="date-range-sep">至</span><input type="date" class="date-range-input" id="calRangeEnd"></div><div class="records-summary" id="calRecordsSummary"><div class="sum-item"><span class="sum-label">总摄入</span><span class="sum-num" id="calSumTotal">0 kcal</span></div><div class="sum-item"><span class="sum-label">记录数</span><span class="sum-num" id="calSumCount">0</span></div><div class="sum-item"><span class="sum-label">日均</span><span class="sum-num" id="calSumAvg">0 kcal</span></div></div><div class="all-records-list" id="calAllList"></div></div></div>
 
   <!-- OOTD 穿搭 -->
   <div id="ootdView" class="ootd-view" style="display:none"><div class="module-header"><span class="module-title">👗 每日穿搭</span><button class="add-circle-btn" style="background:linear-gradient(135deg,#6c5ce7,#f368e0)" id="ootdAddBtn">+</button></div><div class="stats-grid" id="ootdStats"><div class="stat-card"><div class="stat-num" id="ootdCount" style="background:linear-gradient(135deg,#f368e0,#feca57);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">0</div><div class="stat-label">总记录</div></div><div class="stat-card"><div class="stat-num" id="ootdWeek" style="background:linear-gradient(135deg,#a29bfe,#6c5ce7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">0</div><div class="stat-label">本周记录</div></div></div><div class="ootd-grid" id="ootdGrid"></div></div>
@@ -317,7 +366,10 @@ textarea.form-input{height:auto;padding:10px 14px;resize:vertical;min-height:60p
 // ==================== 全局 ====================
 const state={
   currentDate:new Date(),selectedPriority:'mid',selectedTag:'个人',activeFilter:'all',activeView:'todo',
-  alarms:[],alarmTimer:null
+  alarms:[],alarmTimer:null,
+  todoViewMode:'day',todoRangeFilter:'month',todoAllFilter:'all',todoCustomStart:'',todoCustomEnd:'',
+  expenseViewMode:'day',expenseRangeFilter:'month',expenseReimburseFilter:'all',expenseCustomStart:'',expenseCustomEnd:'',
+  calViewMode:'day',calRangeFilter:'month',calCustomStart:'',calCustomEnd:''
 };
 function formatDate(d){return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`}
 function isToday(d){const n=new Date();return d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate()}
@@ -593,7 +645,7 @@ function switchView(v){
   views.forEach(vv=>{document.getElementById(vv+'View').style.display=vv===v?'block':'none'});
   document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
   document.getElementById('avatar').textContent={'todo':'📋','alarm':'⏰','expense':'💰','dance':'💃','calorie':'🍽️','ootd':'👗','memo':'📝','reading':'📖'}[v];
-  if(v==='todo')renderTodos();else if(v==='alarm')renderAlarms();else if(v==='expense')renderExpenses();else if(v==='dance')renderDance();else if(v==='calorie')renderCalories();else if(v==='ootd')renderOOTD();else if(v==='memo')renderMemos();else if(v==='reading')renderReading();
+  if(v==='todo'){renderTodos();bindViewToggle('todo')}else if(v==='alarm')renderAlarms();else if(v==='expense'){renderExpenses();bindViewToggle('expense')}else if(v==='dance')renderDance();else if(v==='calorie'){renderCalories();bindViewToggle('cal')}else if(v==='ootd')renderOOTD();else if(v==='memo')renderMemos();else if(v==='reading')renderReading();
   document.getElementById('greeting').textContent={'todo':getGreeting(),'alarm':'闹钟管理','expense':'记账管理','dance':'舞蹈记录','calorie':'饮食热量','ootd':'每日穿搭','memo':'备忘录','reading':'读书笔记'}[v];
   document.getElementById('subGreeting').textContent={'todo':getSubGreeting(),'alarm':'设置提醒不误事','expense':'记录每一笔花销','dance':'记录每次练习','calorie':'记录每日饮食','ootd':'记录每日穿搭','memo':'记录重要信息','reading':'记录阅读感悟'}[v];
 }
@@ -613,7 +665,7 @@ function renderTodos(){
   list.innerHTML=filtered.map((t,i)=>`<div class="todo-item ${t.done?'completed':''}" data-id="${t.id}" style="animation-delay:${i*.03}s"><div class="check-circle" onclick="toggleTodo('${t.id}')">✓</div><div class="todo-content"><div class="todo-text">${escapeHtml(t.text)}</div><div class="todo-meta"><span class="tag">${escapeHtml(t.tag||'个人')}</span>${t.priority?`<span class="priority-dot ${t.priority}"></span>`:''}</div></div><button class="delete-btn" onclick="deleteTodo('${t.id}')">✕</button></div>`).join('')}
 function addTodo(){const input=document.getElementById('todoInput'),text=input.value.trim();if(!text)return;const todos=loadTodos(state.currentDate),nt={id:genId('todo'),text,priority:state.selectedPriority,tag:state.selectedTag,done:false,createdAt:new Date().toISOString()};state.selectedPriority==='high'?todos.unshift(nt):todos.splice(todos.reduce((a,t,i)=>t.priority==='high'?i:a,-1)+1,0,nt);saveTodos(state.currentDate,todos);input.value='';input.focus();renderTodos()}
 function toggleTodo(id){const todos=loadTodos(state.currentDate),idx=todos.findIndex(t=>t.id===id);if(idx===-1)return;const t=todos[idx];t.done=!t.done;if(t.done)t.completedAt=new Date().toISOString();else delete t.completedAt;todos.splice(idx,1);if(t.done)todos.push(t);else{todos.splice(todos.findIndex(x=>x.done)===-1?todos.length:todos.findIndex(x=>x.done),0,t)}saveTodos(state.currentDate,todos);renderTodos()}
-function deleteTodo(id){const el=document.querySelector(`.todo-item[data-id="${id}"]`);if(el){el.classList.add('removing');setTimeout(()=>{saveTodos(state.currentDate,loadTodos(state.currentDate).filter(t=>t.id!==id));renderTodos()},280)}else{saveTodos(state.currentDate,loadTodos(state.currentDate).filter(t=>t.id!==id));renderTodos()}}
+function deleteTodo(id){const el=document.querySelector(`.todo-item[data-id="${id}"]`);if(el){el.classList.add('removing');setTimeout(()=>{saveTodos(state.currentDate,loadTodos(state.currentDate).filter(t=>t.id!==id));if(state.todoViewMode==='all'){renderTodosAll()}else{renderTodos()}},280)}else{const all=loadAllTodos();const found=all.find(t=>t.id===id);if(found){save('todos_'+found._date,load('todos_'+found._date).filter(t=>t.id!==id))}else{saveTodos(state.currentDate,loadTodos(state.currentDate).filter(t=>t.id!==id))}if(state.todoViewMode==='all')renderTodosAll();else renderTodos()}}
 
 // ==================== 闹钟（含定期） ====================
 const REPEAT_LABELS={none:'不重复',daily:'每天',weekly:'每周',monthly:'每月',quarterly:'每季',yearly:'每年',weekday:'工作日',weekend:'非工作日'};
@@ -707,23 +759,25 @@ function renderExpenses(){
   const list=document.getElementById('expenseList');
   if(exps.length===0){list.innerHTML=`<div class="empty-state"><div class="empty-icon">💰</div><div class="empty-title">今天还没记账</div><div class="empty-desc">点击右上角 + 记录第一笔支出</div></div>`;return}
   list.innerHTML=exps.map(e=>{const c=EXPENSE_CATS[e.category]||EXPENSE_CATS.other;return`<div class="list-item"><span style="font-size:28px">${c.icon}</span><div class="todo-content"><div class="todo-text">${escapeHtml(e.note||c.label)}</div><div class="todo-meta"><span class="tag">${c.label}</span><span class="tag">${timeStr(new Date(e.createdAt))}</span></div></div><div style="font-size:16px;font-weight:700;color:var(--accent3);white-space:nowrap">¥${e.amount.toFixed(2)}</div><button class="delete-btn" onclick="deleteExpense('${e.id}')">✕</button></div>`}).join('')}
-function deleteExpense(id){const exps=loadExpenses(state.currentDate);saveExpenses(state.currentDate,exps.filter(e=>e.id!==id));renderExpenses()}
+function deleteExpense(id){const exps=loadExpenses(state.currentDate);saveExpenses(state.currentDate,exps.filter(e=>e.id!==id));if(state.expenseViewMode==='all')renderExpensesAll();else renderExpenses()}
 function openExpenseForm(){
   const ex=document.getElementById('expFormOverlay');if(ex)ex.remove();
-  expenseEditCat='other';
+  expenseEditCat='other';expenseReimburse=false;
   const overlay=document.createElement('div');overlay.className='modal-overlay';overlay.id='expFormOverlay';
   overlay.innerHTML=`<div class="form-modal" onclick="event.stopPropagation()"><div class="form-title">记一笔</div>
     <div class="form-group"><label class="form-label">金额</label><div class="amount-row"><span class="amount-symbol">¥</span><input type="number" class="amount-input" id="efAmount" placeholder="0.00" step="0.01" min="0"></div></div>
     <div class="form-group"><label class="form-label">分类</label><div class="category-grid" id="efCats">${Object.entries(EXPENSE_CATS).map(([k,v])=>`<button class="cat-btn${k==='other'?' selected':''}" data-cat="${k}"><span class="cat-icon">${v.icon}</span>${v.label}</button>`).join('')}</div></div>
     <div class="form-group"><label class="form-label">备注</label><input type="text" class="form-input" id="efNote" placeholder="例如：午餐、打车去公司..."></div>
+    <div class="form-group"><label class="form-label">报销状态</label><div class="view-toggle-row" style="margin:0" id="efReimburseToggle"><button class="view-toggle-btn active" data-reim="no">未报销</button><button class="view-toggle-btn" data-reim="yes">已报销</button></div></div>
     <div class="cal-actions"><button class="cal-btn secondary" id="efCancel">取消</button><button class="cal-btn primary" id="efSave">保存</button></div></div>`;
   document.body.appendChild(overlay);overlay.addEventListener('click',()=>overlay.remove());
   document.getElementById('efCancel').addEventListener('click',()=>overlay.remove());
   document.getElementById('efCats').addEventListener('click',e=>{const b=e.target.closest('.cat-btn');if(!b)return;document.querySelectorAll('#efCats .cat-btn').forEach(bb=>bb.classList.remove('selected'));b.classList.add('selected');expenseEditCat=b.dataset.cat});
+  document.getElementById('efReimburseToggle').addEventListener('click',e=>{const b=e.target.closest('.view-toggle-btn');if(!b)return;expenseReimburse=b.dataset.reim==='yes';document.querySelectorAll('#efReimburseToggle .view-toggle-btn').forEach(bb=>bb.classList.remove('active'));b.classList.add('active')});
   document.getElementById('efSave').addEventListener('click',()=>{
     const amount=parseFloat(document.getElementById('efAmount').value);if(!amount||amount<=0)return;
     const exps=loadExpenses(state.currentDate);
-    exps.push({id:genId('exp'),amount,category:expenseEditCat,note:document.getElementById('efNote').value.trim(),date:dayKey(state.currentDate),createdAt:new Date().toISOString()});
+    exps.push({id:genId('exp'),amount,category:expenseEditCat,note:document.getElementById('efNote').value.trim(),date:dayKey(state.currentDate),createdAt:new Date().toISOString(),reimbursed:expenseReimburse});
     saveExpenses(state.currentDate,exps);renderExpenses();overlay.remove();
   });
 }
@@ -829,12 +883,249 @@ function openCalendar(cb){calCallback=cb;const d=state.currentDate;calYear=d.get
 function showCalendarModal(){const ex=document.getElementById('calOverlay');if(ex)ex.remove();const overlay=document.createElement('div');overlay.className='modal-overlay';overlay.id='calOverlay';overlay.innerHTML=renderCalHTML();document.body.appendChild(overlay);overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove()});bindCalEvents(overlay)}
 function renderCalHTML(){const months=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];const wdays=['日','一','二','三','四','五','六'];const fd=new Date(calYear,calMonth,1).getDay(),dim=new Date(calYear,calMonth+1,0).getDate();const today=new Date(),sel=state.currentDate;let h=`<div class="calendar-modal" onclick="event.stopPropagation()"><div class="cal-header"><button class="cal-nav" id="calPrev">◂</button><span class="cal-month">${calYear}年${months[calMonth]}</span><button class="cal-nav" id="calNext">▸</button></div><div class="cal-weekdays">${wdays.map(w=>`<span>${w}</span>`).join('')}</div><div class="cal-days">`;for(let i=0;i<fd;i++){const d=new Date(calYear,calMonth,-fd+i+2);h+=`<span class="cal-day other-month" data-date="${dateStr(d)}">${d.getDate()}</span>`}for(let d=1;d<=dim;d++){const dt=new Date(calYear,calMonth,d),cls=[];if(sameDay(dt,today))cls.push('today');if(sameDay(dt,sel))cls.push('selected');h+=`<span class="cal-day ${cls.join(' ')}" data-date="${dateStr(dt)}">${d}</span>`}const rem=(7-(fd+dim)%7)%7;for(let i=1;i<=rem;i++){const dt=new Date(calYear,calMonth+1,i);h+=`<span class="cal-day other-month" data-date="${dateStr(dt)}">${i}</span>`}h+=`</div><div class="cal-actions"><button class="cal-btn secondary" id="calToday">回到今天</button><button class="cal-btn primary" id="calConfirm">确定</button></div></div>`;return h}
 function bindCalEvents(o){o.querySelector('#calPrev').addEventListener('click',()=>{calMonth--;if(calMonth<0){calMonth=11;calYear--}showCalendarModal()});o.querySelector('#calNext').addEventListener('click',()=>{calMonth++;if(calMonth>11){calMonth=0;calYear++}showCalendarModal()});o.querySelectorAll('.cal-day').forEach(d=>{d.addEventListener('click',()=>{const[y,m,d_]=d.dataset.date.split('-').map(Number);state.currentDate=new Date(y,m-1,d_);showCalendarModal()})});o.querySelector('#calToday').addEventListener('click',()=>{state.currentDate=new Date();showCalendarModal()});o.querySelector('#calConfirm').addEventListener('click',()=>{o.parentElement.remove();updateDateDisplay();renderCurrentView();if(calCallback)calCallback(state.currentDate)})}
-function renderCurrentView(){if(state.activeView==='todo')renderTodos();else if(state.activeView==='expense')renderExpenses();else if(state.activeView==='calorie')renderCalories();else if(state.activeView==='dance')renderDance();else if(state.activeView==='ootd')renderOOTD();else if(state.activeView==='memo')renderMemos()}
+function renderCurrentView(){if(state.activeView==='todo')renderTodos();else if(state.activeView==='expense')renderExpenses();else if(state.activeView==='calorie')renderCalories();else if(state.activeView==='dance')renderDance();else if(state.activeView==='ootd')renderOOTD();else if(state.activeView==='memo')renderMemos();else if(state.activeView==='reading')renderReading();}
 
 // ==================== 日期导航 ====================
 function goToDate(d){state.currentDate=new Date(d);updateDateDisplay();renderCurrentView()}
 function updateDateDisplay(){const d=state.currentDate;document.getElementById('weekday').textContent=getWeekday(d);document.getElementById('dateStr').textContent=formatDate(d);document.getElementById('todayBadge').style.display=isToday(d)?'inline-block':'none';if(isToday(d)&&state.activeView==='todo'){document.getElementById('greeting').textContent=getGreeting();document.getElementById('subGreeting').textContent=getSubGreeting()}else if(state.activeView==='todo'){document.getElementById('greeting').textContent='我的待办';document.getElementById('subGreeting').textContent=formatDate(d)}}
 function setFilter(f){state.activeFilter=f;document.querySelectorAll('#filterTabs .filter-tab').forEach(b=>b.classList.remove('active'));document.querySelector(`#filterTabs [data-filter="${f}"]`)?.classList.add('active');renderTodos()}
+
+// ==================== 全部记录视图 ====================
+// 日期范围计算
+function getDateRange(filter, customStart, customEnd){
+  const now=new Date();let start,end;
+  switch(filter){
+    case'month':start=new Date(now.getFullYear(),now.getMonth(),1);end=new Date(now.getFullYear(),now.getMonth()+1,0,23,59,59);break;
+    case'quarter':{const q=Math.floor(now.getMonth()/3);start=new Date(now.getFullYear(),q*3,1);end=new Date(now.getFullYear(),(q+1)*3,0,23,59,59);break}
+    case'year':start=new Date(now.getFullYear(),0,1);end=new Date(now.getFullYear(),11,31,23,59,59);break;
+    case'all':start=new Date(2000,0,1);end=new Date(2099,11,31);break;
+    case'custom':if(customStart)start=new Date(customStart+'T00:00:00');if(customEnd)end=new Date(customEnd+'T23:59:59');
+      if(!start)start=new Date(2000,0,1);if(!end)end=new Date(2099,11,31);break;
+    default:start=new Date(2000,0,1);end=new Date(2099,11,31);
+  }
+  return{start,end};
+}
+
+// 视图切换绑定
+function bindViewToggle(module){
+  const togMap={todo:'todoViewToggle',expense:'expenseViewToggle',cal:'calViewToggle'};
+  const toggle=document.getElementById(togMap[module]);if(!toggle)return;
+  toggle.querySelectorAll('.view-toggle-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      toggle.querySelectorAll('.view-toggle-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const mode=btn.dataset.mode;
+      if(module==='todo'){state.todoViewMode=mode;renderTodos()}
+      else if(module==='expense'){state.expenseViewMode=mode;renderExpenses()}
+      else if(module==='cal'){state.calViewMode=mode;renderCalories()}
+    });
+  });
+}
+
+// ========== 记账全部记录 ==========
+function renderExpenses(){
+  if(state.activeView!=='expense')return;
+  // 视图模式切换
+  const dayView=document.getElementById('expenseDayView'),allView=document.getElementById('expenseAllView');
+  if(state.expenseViewMode==='day'){
+    dayView.style.display='block';allView.classList.remove('active');
+    const exps=loadExpenses(state.currentDate).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+    const todayTotal=exps.reduce((s,e)=>s+e.amount,0);
+    const allExps=loadAllExpenses(),thisMonth=allExps.filter(e=>e.date.startsWith(monthKey(state.currentDate)));
+    const monthTotal=thisMonth.reduce((s,e)=>s+e.amount,0);
+    document.getElementById('expenseTotal').textContent=`¥${todayTotal.toFixed(2)}`;
+    document.getElementById('expenseMonth').textContent=`¥${monthTotal.toFixed(2)}`;
+    const list=document.getElementById('expenseList');
+    if(exps.length===0){list.innerHTML=`<div class="empty-state"><div class="empty-icon">💰</div><div class="empty-title">今天还没记账</div><div class="empty-desc">点击右上角 + 记录第一笔支出</div></div>`;return}
+    list.innerHTML=exps.map(e=>{const c=EXPENSE_CATS[e.category]||EXPENSE_CATS.other;return`<div class="list-item"><span style="font-size:28px">${c.icon}</span><div class="todo-content"><div class="todo-text">${escapeHtml(e.note||c.label)}</div><div class="todo-meta"><span class="tag">${c.label}</span><span class="tag">${timeStr(new Date(e.createdAt))}</span></div></div><div style="font-size:16px;font-weight:700;color:var(--accent3);white-space:nowrap">¥${e.amount.toFixed(2)}</div><button class="delete-btn" onclick="deleteExpense('${e.id}')">✕</button></div>`}).join('')
+  }else{
+    dayView.style.display='none';allView.classList.add('active');
+    renderExpensesAll();
+  }
+}
+function renderExpensesAll(){
+  const r=getDateRange(state.expenseRangeFilter,state.expenseCustomStart,state.expenseCustomEnd);
+  const allExps=loadAllExpenses().filter(e=>{
+    const d=new Date(e.date);return d>=r.start&&d<=r.end;
+  });
+  const rf=state.expenseReimburseFilter;
+  const filtered=allExps.filter(e=>rf==='all'?true:rf==='yes'?e.reimbursed:!e.reimbursed);
+  filtered.sort((a,b)=>new Date(b.date+'T'+b.createdAt.slice(11))-new Date(a.date+'T'+a.createdAt.slice(11)));
+  const total=filtered.reduce((s,e)=>s+e.amount,0);
+  const reimTotal=filtered.filter(e=>e.reimbursed).reduce((s,e)=>s+e.amount,0);
+  const unreimTotal=total-reimTotal;
+  document.getElementById('expSumTotal').textContent=`¥${total.toFixed(2)}`;
+  document.getElementById('expSumCount').textContent=filtered.length;
+  document.getElementById('expSumReim').textContent=`¥${reimTotal.toFixed(2)}`;
+  document.getElementById('expSumUnreim').textContent=`¥${unreimTotal.toFixed(2)}`;
+  const tbody=document.getElementById('expenseRecordsBody'),empty=document.getElementById('expenseRecordsEmpty');
+  if(filtered.length===0){tbody.innerHTML='';empty.style.display='block';return}
+  empty.style.display='none';
+  tbody.innerHTML=filtered.map(e=>{
+    const c=EXPENSE_CATS[e.category]||EXPENSE_CATS.other;
+    const ri=e.reimbursed?'yes':'no',rt=e.reimbursed?'已报销':'未报销';
+    return`<tr><td class="date-col">${e.date.slice(5)}</td><td class="cat-col">${c.icon} ${c.label}</td><td class="amt-col">¥${e.amount.toFixed(2)}</td><td class="note-col">${escapeHtml(e.note||'')}</td><td class="reimburse-col"><span class="reimburse-tag ${ri}" onclick="toggleReimburse('${e.id}')" style="cursor:pointer">${rt}</span></td><td class="del-col"><button class="mini-del" onclick="deleteExpenseAll('${e.id}')">✕</button></td></tr>`;
+  }).join('');
+  // 绑定范围筛选事件
+  bindRangeFilters('expense');
+}
+function setExpenseRange(range){
+  state.expenseRangeFilter=range;
+  document.querySelectorAll('#expenseRangeFilters .range-filter').forEach(b=>b.classList.toggle('active',b.dataset.range===range));
+  const dateRow=document.getElementById('expenseDateRange');
+  dateRow.classList.toggle('active',range==='custom');
+  if(range==='custom'){
+    const r=getDateRange('month'); // 默认本月范围
+    document.getElementById('expRangeStart').value=dateStr(r.start);
+    document.getElementById('expRangeEnd').value=dateStr(r.end);
+  }
+  renderExpensesAll();
+}
+function setExpenseReimburse(f){state.expenseReimburseFilter=f;document.querySelectorAll('#expenseReimburseFilter .reimburse-chip').forEach(b=>b.classList.toggle('active',b.dataset.rf===f));renderExpensesAll()}
+function applyExpenseCustomRange(){
+  state.expenseCustomStart=document.getElementById('expRangeStart').value;
+  state.expenseCustomEnd=document.getElementById('expRangeEnd').value;
+  renderExpensesAll();
+}
+function toggleReimburse(id){
+  const allExps=loadAllExpenses();const item=allExps.find(e=>e.id===id);if(!item)return;
+  item.reimbursed=!item.reimbursed;
+  // 找到对应日期的存储并更新
+  const dk=item.date;const exps=load(`exp_${dk}`);const idx=exps.findIndex(e=>e.id===id);
+  if(idx!==-1){exps[idx].reimbursed=item.reimbursed;save(`exp_${dk}`,exps)}
+  renderExpensesAll();
+}
+function deleteExpenseAll(id){
+  const allExps=loadAllExpenses();const item=allExps.find(e=>e.id===id);
+  if(item){const dk=item.date;const exps=load(`exp_${dk}`);save(`exp_${dk}`,exps.filter(e=>e.id!==id))}
+  renderExpensesAll();
+}
+function bindRangeFilters(module){
+  const idMap={expense:'expenseRangeFilters',todo:'todoRangeFilters',cal:'calRangeFilters'};
+  const fid=idMap[module];if(!fid)return;
+  document.querySelectorAll(`#${fid} .range-filter`).forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      if(module==='expense')setExpenseRange(btn.dataset.range);
+      else if(module==='todo')setTodoRange(btn.dataset.range);
+      else if(module==='cal')setCalRange(btn.dataset.range);
+    });
+  });
+  // 自定义日期变化
+  const drMap={expense:['expRangeStart','expRangeEnd'],todo:['todoRangeStart','todoRangeEnd'],cal:['calRangeStart','calRangeEnd']};
+  const[si,ei]=drMap[module]||[];
+  if(si&&ei){
+    document.getElementById(si).addEventListener('change',()=>{if(module==='expense')applyExpenseCustomRange();else if(module==='todo')renderTodosAll();else if(module==='cal')renderCaloriesAll()});
+    document.getElementById(ei).addEventListener('change',()=>{if(module==='expense')applyExpenseCustomRange();else if(module==='todo')renderTodosAll();else if(module==='cal')renderCaloriesAll()});
+  }
+  // 报销筛选
+  if(module==='expense'){
+    document.querySelectorAll('#expenseReimburseFilter .reimburse-chip').forEach(chip=>{
+      chip.addEventListener('click',()=>setExpenseReimburse(chip.dataset.rf));
+    });
+  }
+  // todo全部记录内的状态筛选
+  if(module==='todo'){
+    document.querySelectorAll('#todoAllFilters .filter-tab').forEach(tab=>{
+      tab.addEventListener('click',()=>setTodoAllFilter(tab.dataset.tfilter));
+    });
+  }
+}
+
+// ========== 待办全部记录 ==========
+function loadAllTodos(){
+  const all=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('todos_')){const date=k.replace('todos_','');const todos=load(k);todos.forEach(t=>{t._date=date;all.push(t)})}}return all;
+}
+function renderTodos(){
+  if(state.activeView!=='todo')return;
+  const dayView=document.getElementById('todoDayView'),allView=document.getElementById('todoAllView');
+  if(state.todoViewMode==='day'){
+    dayView.style.display='block';allView.classList.remove('active');
+    const todos=loadTodos(state.currentDate),filtered=getFilteredTodos(todos);
+    const total=todos.length,done=todos.filter(t=>t.done).length,pct=total===0?0:Math.round((done/total)*100);
+    document.getElementById('progressLabel').textContent=isToday(state.currentDate)?'今日进度':`${formatDate(state.currentDate)} 进度`;
+    document.getElementById('progressPercent').textContent=`${pct}%`;
+    document.getElementById('progressFill').style.width=`${pct}%`;
+    document.getElementById('totalCount').textContent=total;document.getElementById('doneCount').textContent=done;
+    const list=document.getElementById('todoList');
+    if(filtered.length===0){const msgs={all:{icon:'📝',title:'还没有待办',desc:'点击下方输入框添加第一个待办吧'},active:{icon:'🎉',title:'全部完成！',desc:'太棒了，今天的任务都搞定了'},done:{icon:'📋',title:'还没有已完成的',desc:'完成一个待办来看看吧'}};const m=msgs[state.activeFilter]||msgs.all;list.innerHTML=`<div class="empty-state"><div class="empty-icon">${m.icon}</div><div class="empty-title">${m.title}</div><div class="empty-desc">${m.desc}</div></div>`;return}
+    list.innerHTML=filtered.map((t,i)=>`<div class="todo-item ${t.done?'completed':''}" data-id="${t.id}" style="animation-delay:${i*.03}s"><div class="check-circle" onclick="toggleTodo('${t.id}')">✓</div><div class="todo-content"><div class="todo-text">${escapeHtml(t.text)}</div><div class="todo-meta"><span class="tag">${escapeHtml(t.tag||'个人')}</span>${t.priority?`<span class="priority-dot ${t.priority}"></span>`:''}</div></div><button class="delete-btn" onclick="deleteTodo('${t.id}')">✕</button></div>`).join('')
+  }else{
+    dayView.style.display='none';allView.classList.add('active');
+    renderTodosAll();
+  }
+}
+function renderTodosAll(){
+  const r=getDateRange(state.todoRangeFilter,state.todoCustomStart,state.todoCustomEnd);
+  const all=loadAllTodos().filter(t=>{const d=new Date(t._date);return d>=r.start&&d<=r.end});
+  const tf=state.todoAllFilter;
+  const filtered=tf==='all'?all:tf==='active'?all.filter(t=>!t.done):all.filter(t=>t.done);
+  filtered.sort((a,b)=>new Date(b._date+'T'+(b.createdAt||'').slice(11))-new Date(a._date+'T'+(a.createdAt||'').slice(11)));
+  const total=all.length,done=all.filter(t=>t.done).length;
+  document.getElementById('todoSumTotal').textContent=filtered.length;
+  document.getElementById('todoSumDone').textContent=filtered.filter(t=>t.done).length;
+  document.getElementById('todoSumActive').textContent=filtered.filter(t=>!t.done).length;
+  const list=document.getElementById('todoAllList');
+  if(filtered.length===0){list.innerHTML='<div class="all-records-empty">暂无匹配记录</div>';return}
+  list.innerHTML=filtered.map(t=>{
+    const pd=t.priority==='high'?'🔥':t.priority==='low'?'🌿':'⚡';
+    return`<div class="all-records-item"><span class="ari-date">${t._date.slice(5)}</span><div class="ari-content"><div class="ari-text" style="${t.done?'text-decoration:line-through;opacity:.55':''}">${escapeHtml(t.text)}</div><div class="ari-meta"><span class="tag">${escapeHtml(t.tag||'个人')}</span><span class="tag">${pd} ${t.priority||'中'}</span>${t.done?'<span class="tag" style="background:rgba(0,214,143,.12);color:var(--success)">✓ 完成</span>':''}</div></div></div>`;
+  }).join('');
+  bindRangeFilters('todo');
+}
+function setTodoRange(range){
+  state.todoRangeFilter=range;
+  document.querySelectorAll('#todoRangeFilters .range-filter').forEach(b=>b.classList.toggle('active',b.dataset.range===range));
+  const dr=document.getElementById('todoDateRange');
+  dr.classList.toggle('active',range==='custom');
+  if(range==='custom'){const r=getDateRange('month');document.getElementById('todoRangeStart').value=dateStr(r.start);document.getElementById('todoRangeEnd').value=dateStr(r.end)}
+  renderTodosAll();
+}
+function setTodoAllFilter(f){state.todoAllFilter=f;document.querySelectorAll('#todoAllFilters .filter-tab').forEach(b=>b.classList.toggle('active',b.dataset.tfilter===f));renderTodosAll()}
+
+// ========== 饮食全部记录 ==========
+function loadAllCalories(){const all=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('cal_')){const date=k.replace('cal_','');const items=load(k);items.forEach(it=>{it._date=date;all.push(it)})}}return all}
+function renderCalories(){
+  if(state.activeView!=='calorie')return;
+  const dayView=document.getElementById('calDayView'),allView=document.getElementById('calAllView');
+  if(state.calViewMode==='day'){
+    dayView.style.display='block';allView.classList.remove('active');
+    const items=loadCalories(state.currentDate).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+    const total=items.reduce((s,i)=>s+(i.calories||0),0);
+    document.getElementById('calTotal').textContent=total;document.getElementById('calCount').textContent=items.length;
+    const list=document.getElementById('calorieList');
+    if(items.length===0){list.innerHTML=`<div class="empty-state"><div class="empty-icon">🍽️</div><div class="empty-title">今天还没记录饮食</div><div class="empty-desc">点击右上角 + 记录第一餐</div></div>`;return}
+    list.innerHTML=items.map((i,idx)=>`<div class="list-item" style="animation-delay:${idx*.03}s"><span style="font-size:28px">${MEAL_NAMES[i.meal]?.split(' ')[0]||'🍽️'}</span><div class="todo-content"><div class="todo-text">${escapeHtml(i.foodName||'未知食物')}</div><div class="todo-meta"><span class="tag">${MEAL_NAMES[i.meal]||i.meal}</span><span class="tag" style="background:rgba(255,107,107,.12);color:var(--accent4)">${i.calories||0} kcal</span>${i.note?`<span class="tag">${escapeHtml(i.note)}</span>`:''}</div></div>${i.imageId?`<img src="${i._thumb||''}" style="width:40px;height:40px;border-radius:8px;object-fit:cover;cursor:pointer" onclick="viewCalImage('${i.imageId}')" onerror="this.style.display='none'" data-imgid="${i.imageId}" class="cal-thumb">`:''}<button class="delete-btn" onclick="deleteCalorie('${i.id}')">✕</button></div>`).join('');
+    items.forEach(async i=>{if(i.imageId&&!i._thumb){try{i._thumb=await getFileURL(i.imageId);if(state.activeView==='calorie'){const img=document.querySelector('.cal-thumb[data-imgid="'+i.imageId+'"]');if(img)img.src=i._thumb}}catch(e){}}})
+  }else{
+    dayView.style.display='none';allView.classList.add('active');
+    renderCaloriesAll();
+  }
+}
+function renderCaloriesAll(){
+  const r=getDateRange(state.calRangeFilter,state.calCustomStart,state.calCustomEnd);
+  const all=loadAllCalories().filter(it=>{const d=new Date(it._date);return d>=r.start&&d<=r.end});
+  all.sort((a,b)=>new Date(b._date+'T'+(b.createdAt||'').slice(11))-new Date(a._date+'T'+(a.createdAt||'').slice(11)));
+  const total=all.reduce((s,i)=>s+(i.calories||0),0);
+  const uniqueDays=new Set(all.map(i=>i._date)).size;
+  document.getElementById('calSumTotal').textContent=`${total} kcal`;
+  document.getElementById('calSumCount').textContent=all.length;
+  document.getElementById('calSumAvg').textContent=uniqueDays?`${Math.round(total/uniqueDays)} kcal`:'0 kcal';
+  const list=document.getElementById('calAllList');
+  if(all.length===0){list.innerHTML='<div class="all-records-empty">暂无匹配记录</div>';return}
+  list.innerHTML=all.map(i=>{
+    const m=MEAL_NAMES[i.meal]||i.meal;
+    return`<div class="all-records-item"><span class="ari-date">${i._date.slice(5)}</span><div class="ari-content"><div class="ari-text">${escapeHtml(i.foodName||'未知食物')}</div><div class="ari-meta"><span class="tag">${m}</span><span class="tag" style="background:rgba(255,107,107,.12);color:var(--accent4)">${i.calories||0} kcal</span>${i.note?`<span class="tag">${escapeHtml(i.note)}</span>`:''}</div></div></div>`;
+  }).join('');
+  bindRangeFilters('cal');
+}
+function setCalRange(range){
+  state.calRangeFilter=range;
+  document.querySelectorAll('#calRangeFilters .range-filter').forEach(b=>b.classList.toggle('active',b.dataset.range===range));
+  const dr=document.getElementById('calDateRange');
+  dr.classList.toggle('active',range==='custom');
+  if(range==='custom'){const r=getDateRange('month');document.getElementById('calRangeStart').value=dateStr(r.start);document.getElementById('calRangeEnd').value=dateStr(r.end)}
+  renderCaloriesAll();
+}
 
 // ==================== 事件绑定 ====================
 document.getElementById('addBtn').addEventListener('click',addTodo);

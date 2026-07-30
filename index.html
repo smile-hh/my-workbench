@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>我的工作台</title>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+[data-theme="dark"]{
+--bg:#0f0f14;--card:#1a1a24;--card-hover:#222230;--border:#2a2a3a;
+--text:#e8e8f0;--text-secondary:#8888a0;--text-muted:#5a5a78;
+--accent:#6c5ce7;--accent-glow:rgba(108,92,231,.3);
+--accent2:#f0932b;--accent3:#00d2d3;--accent4:#ff6b6b;--accent5:#f368e0;
+--success:#00d68f;--warning:#ffaa00;--danger:#ff4757;
+--priority-high:#ff6b6b;--priority-mid:#ffd93d;--priority-low:#6bcb77;
+--tag-bg:rgba(108,92,231,.12);--tag-text:#a29bfe;
+--radius:16px;--radius-sm:10px;--transition:.25s cubic-bezier(.4,0,.2,1);
+--shadow:0 -4px 20px rgba(0,0,0,.5);
+--picker-filter:invert(.8)
+}
+[data-theme="light"]{
+--bg:#f0f0f5;--card:#ffffff;--card-hover:#ececf2;--border:#e0e0ea;
+--text:#1a1a2e;--text-secondary:#5c5c78;--text-muted:#9a9ab2;
+--accent:#6c5ce7;--accent-glow:rgba(108,92,231,.15);
+--accent2:#e17055;--accent3:#00a884;--accent4:#ff6b6b;--accent5:#e84393;
+--success:#00a884;--warning:#f0a500;--danger:#ff4757;
+--priority-high:#ff6b6b;--priority-mid:#f0a500;--priority-low:#00a884;
+--tag-bg:rgba(108,92,231,.08);--tag-text:#6c5ce7;
+--radius:16px;--radius-sm:10px;--transition:.25s cubic-bezier(.4,0,.2,1);
+--shadow:0 -4px 20px rgba(0,0,0,.08);
+--picker-filter:none
+}
+body{
+font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+background:var(--bg);color:var(--text);
+min-height:100vh;min-height:100dvh;display:flex;justify-content:center;
+-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;user-select:none
+}
+.app-shell{width:100%;max-width:430px;min-height:100vh;min-height:100dvh;padding:0 16px 120px;position:relative}
+.header{padding:20px 4px 8px;position:sticky;top:0;z-index:10;background:var(--bg)}
+.header-row{display:flex;align-items:center;justify-content:space-between}
+.greeting-block{display:flex;flex-direction:column;gap:2px}
+.greeting{font-size:24px;font-weight:700;letter-spacing:-.3px;background:linear-gradient(135deg,#a29bfe,#6c5ce7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.sub-text{font-size:13px;color:var(--text-secondary)}
+.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#6c5ce7,#a29bfe);display:flex;align-items:center;justify-content:center;font-size:20px}
+.theme-toggle{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:var(--transition);flex-shrink:0}
+.theme-toggle:active{transform:scale(.9);background:var(--card-hover)}
+.date-nav{display:flex;align-items:center;justify-content:center;gap:12px;margin:16px 0}
+.date-nav-btn{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:var(--card);color:var(--text-secondary);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:var(--transition)}
+.date-nav-btn:active{transform:scale(.92);background:var(--card-hover)}
+.date-nav-btn.calendar{font-size:18px;border-color:var(--accent);color:var(--accent)}
+.date-display{text-align:center;min-width:130px;cursor:pointer}
+.date-display .weekday{font-size:13px;color:var(--text-secondary);margin-bottom:2px}
+.date-display .date-str{font-size:18px;font-weight:700;color:var(--text)}
+.date-display .today-badge{display:inline-block;background:var(--accent);color:white;font-size:11px;padding:2px 8px;border-radius:10px;margin-top:4px;font-weight:600}
+.filter-tabs{display:flex;gap:8px;justify-content:center;margin-bottom:16px}
+.filter-tab{padding:6px 16px;border-radius:20px;font-size:12px;border:1px solid var(--border);background:transparent;color:var(--text-muted);cursor:pointer;transition:var(--transition);font-family:inherit}
+.filter-tab.active{border-color:var(--accent);background:var(--tag-bg);color:var(--tag-text)}
+.filter-tab:active{transform:scale(.95)}
+.progress-section{margin:8px 0 16px}
+.progress-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;color:var(--text-secondary)}
+.progress-percent{font-weight:700;color:var(--accent);font-size:15px}
+.progress-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,#6c5ce7,#a29bfe);transition:width .5s cubic-bezier(.4,0,.2,1)}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.stat-card{background:var(--card);border-radius:var(--radius);padding:16px;border:1px solid var(--border);text-align:center}
+.stat-card .stat-num{font-size:28px;font-weight:700;background:linear-gradient(135deg,#a29bfe,#6c5ce7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-card .stat-label{font-size:12px;color:var(--text-muted);margin-top:4px}
+.todo-list{display:flex;flex-direction:column;gap:8px;padding-bottom:160px}
+.todo-item{background:var(--card);border-radius:var(--radius);padding:14px 16px;border:1px solid var(--border);display:flex;align-items:center;gap:12px;transition:var(--transition);position:relative;overflow:hidden;animation:slideIn .3s cubic-bezier(.4,0,.2,1)}
+@keyframes slideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideOut{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(100%)}}
+.todo-item.removing{animation:slideOut .3s cubic-bezier(.4,0,.2,1) forwards}
+.todo-item.completed{opacity:.55}
+.todo-item.completed .todo-text{text-decoration:line-through;color:var(--text-muted)}
+.check-circle{width:24px;height:24px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;cursor:pointer;transition:var(--transition);display:flex;align-items:center;justify-content:center;font-size:13px;color:transparent}
+.check-circle:hover{border-color:var(--accent)}
+.todo-item.completed .check-circle{border-color:var(--success);background:var(--success);color:white}
+.todo-content{flex:1;min-width:0}
+.todo-text{font-size:15px;line-height:1.4;color:var(--text);word-break:break-word;transition:var(--transition)}
+.todo-meta{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.tag{font-size:11px;padding:3px 8px;border-radius:6px;background:var(--tag-bg);color:var(--tag-text);font-weight:500}
+.priority-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.priority-dot.high{background:var(--priority-high);box-shadow:0 0 6px var(--priority-high)}
+.priority-dot.mid{background:var(--priority-mid);box-shadow:0 0 6px var(--priority-mid)}
+.priority-dot.low{background:var(--priority-low);box-shadow:0 0 6px var(--priority-low)}
+.delete-btn{width:32px;height:32px;border-radius:8px;border:none;background:transparent;color:var(--text-muted);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:var(--transition);flex-shrink:0;opacity:0}
+.todo-item:hover .delete-btn,.todo-item:active .delete-btn{opacity:1}
+.delete-btn:active{background:rgba(255,71,87,.15);color:var(--danger)}
+.list-item:hover .delete-btn,.list-item:active .delete-btn{opacity:1}
+.empty-state{text-align:center;padding:60px 20px;color:var(--text-muted)}
+.empty-state .empty-icon{font-size:56px;margin-bottom:16px;opacity:.5}
+.empty-state .empty-title{font-size:17px;font-weight:600;color:var(--text-secondary);margin-bottom:6px}
+.empty-state .empty-desc{font-size:13px;line-height:1.5}
+.input-section{position:sticky;bottom:16px;z-index:10;background:var(--card);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow);border:1px solid var(--border);margin-top:auto}
+.input-row{display:flex;gap:8px;align-items:center}
+.todo-input{flex:1;height:46px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg);color:var(--text);padding:0 14px;font-size:15px;outline:none;transition:var(--transition)}
+.todo-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.todo-input::placeholder{color:var(--text-muted)}
+.add-btn{width:46px;height:46px;border-radius:var(--radius-sm);background:linear-gradient(135deg,#6c5ce7,#a29bfe);border:none;color:white;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:var(--transition);flex-shrink:0}
+.add-btn:active{transform:scale(.93);opacity:.9}
+.options-row{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.pill{padding:5px 12px;border-radius:20px;font-size:12px;border:1px solid var(--border);background:var(--bg);color:var(--text-secondary);cursor:pointer;transition:var(--transition);font-weight:500}
+.pill:active{transform:scale(.95)}
+.pill.selected{border-color:var(--accent);background:var(--tag-bg);color:var(--tag-text)}
+.pill.p-high.selected{border-color:var(--priority-high);background:rgba(255,107,107,.12);color:var(--priority-high)}
+.pill.p-mid.selected{border-color:var(--priority-mid);background:rgba(255,217,61,.12);color:var(--priority-mid)}
+.pill.p-low.selected{border-color:var(--priority-low);background:rgba(107,203,119,.12);color:var(--priority-low)}
+.pill.p-high::before{content:'🔥 '}.pill.p-mid::before{content:'⚡ '}.pill.p-low::before{content:'🌿 '}
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);display:flex;justify-content:center;padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px));z-index:100;pointer-events:auto}
+.bottom-bar-inner{width:100%;max-width:430px;display:flex;justify-content:space-around;padding:0 4px}
+.tab-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px;border-radius:10px;border:none;background:transparent;color:var(--text-muted);font-size:9px;cursor:pointer;transition:var(--transition);font-family:inherit;position:relative;flex:1;min-width:0;min-height:48px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;pointer-events:auto}
+.tab-btn .tab-icon{font-size:19px;transition:var(--transition);pointer-events:none}
+.tab-btn.active{color:var(--accent);background:var(--tag-bg)}
+.tab-btn:active{background:var(--card-hover);transform:scale(.95)}
+.tab-btn .badge{position:absolute;top:0;right:2px;background:var(--danger);color:white;font-size:9px;min-width:15px;height:15px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 4px;font-weight:700}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;display:flex;align-items:center;justify-content:center;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.calendar-modal,.form-modal{background:var(--card);border-radius:var(--radius);padding:20px;width:calc(100% - 40px);max-width:370px;border:1px solid var(--border)}
+.form-modal{max-height:85vh;overflow-y:auto}
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.cal-month{font-size:17px;font-weight:700}
+.cal-nav{width:32px;height:32px;border-radius:50%;border:1px solid var(--border);background:var(--bg);color:var(--text-secondary);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.cal-nav:active{background:var(--card-hover)}
+.cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:12px;color:var(--text-muted);margin-bottom:8px}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:14px;border-radius:10px;cursor:pointer;transition:var(--transition);color:var(--text)}
+.cal-day:hover{background:var(--card-hover)}
+.cal-day.other-month{color:var(--text-muted);opacity:.4}
+.cal-day.today{font-weight:700;color:var(--accent);border:1px solid var(--accent)}
+.cal-day.selected{background:var(--accent);color:white;font-weight:700}
+.cal-day.today.selected{background:var(--accent);color:white}
+.cal-actions{display:flex;gap:8px;margin-top:16px}
+.cal-btn{flex:1;padding:10px;border-radius:var(--radius-sm);border:none;font-size:14px;cursor:pointer;font-family:inherit;transition:var(--transition)}
+.cal-btn.primary{background:linear-gradient(135deg,#6c5ce7,#a29bfe);color:white}
+.cal-btn.secondary{background:var(--bg);color:var(--text-secondary);border:1px solid var(--border)}
+.cal-btn:active{transform:scale(.96)}
+.alarm-view,.expense-view,.dance-view,.calorie-view{padding-bottom:100px}
+.module-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.module-title{font-size:16px;font-weight:700}
+.add-circle-btn{width:40px;height:40px;border-radius:50%;border:none;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#111}
+.add-circle-btn:active{transform:scale(.93)}
+.add-circle-btn.orange{background:linear-gradient(135deg,#f0932b,#f7d794)}
+.add-circle-btn.green{background:linear-gradient(135deg,#00d68f,#7bed9f)}
+.add-circle-btn.pink{background:linear-gradient(135deg,#f368e0,#feca57)}
+.add-circle-btn.blue{background:linear-gradient(135deg,#00d2d3,#7efff5)}
+.alarm-list,.expense-list,.dance-list,.calorie-list{display:flex;flex-direction:column;gap:8px}
+.list-item{background:var(--card);border-radius:var(--radius);padding:14px 16px;border:1px solid var(--border);display:flex;align-items:center;gap:12px;transition:var(--transition);animation:slideIn .3s ease}
+.list-item .delete-btn{opacity:0}
+.form-title{font-size:17px;font-weight:700;margin-bottom:16px;text-align:center}
+.form-group{margin-bottom:14px}
+.form-label{font-size:12px;color:var(--text-secondary);margin-bottom:6px;display:block}
+.form-input{width:100%;height:44px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg);color:var(--text);padding:0 14px;font-size:15px;outline:none;transition:var(--transition);font-family:inherit}
+.form-input:focus{border-color:var(--accent2)}
+.form-input[type="date"]::-webkit-calendar-picker-indicator,.form-input[type="time"]::-webkit-calendar-picker-indicator{filter:var(--picker-filter);cursor:pointer}
+.form-row{display:flex;gap:8px}
+.form-row .form-group{flex:1}
+.form-select{width:100%;height:44px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg);color:var(--text);padding:0 14px;font-size:15px;outline:none;transition:var(--transition);font-family:inherit;cursor:pointer}
+textarea.form-input{height:auto;padding:10px 14px;resize:vertical;min-height:60px}
+.preview-img{width:100%;border-radius:var(--radius-sm);max-height:200px;object-fit:cover;margin-top:8px;border:1px solid var(--border)}
+.preview-video{width:100%;border-radius:var(--radius-sm);max-height:250px;margin-top:8px;border:1px solid var(--border)}
+.ring-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:fadeIn .3s ease}
+.ring-bell{font-size:72px;animation:ringShake .5s ease infinite}
+@keyframes ringShake{0%,100%{transform:rotate(0)}10%{transform:rotate(15deg)}20%{transform:rotate(-15deg)}30%{transform:rotate(10deg)}40%{transform:rotate(-10deg)}50%{transform:rotate(5deg)}60%{transform:rotate(-5deg)}70%,100%{transform:rotate(0)}}
+.ring-label{font-size:22px;font-weight:700;margin:16px 0 4px}
+.ring-time{font-size:16px;color:var(--text-secondary);margin-bottom:12px}
+.ring-date{font-size:13px;color:var(--text-muted);margin-bottom:24px}
+.ring-waves{display:flex;gap:12px;margin-bottom:32px}
+.ring-wave{width:6px;height:40px;background:var(--accent2);border-radius:3px;animation:wave .8s ease infinite}
+.ring-wave:nth-child(2){animation-delay:.1s;height:55px}.ring-wave:nth-child(3){animation-delay:.2s;height:30px}
+.ring-wave:nth-child(4){animation-delay:.3s;height:50px}.ring-wave:nth-child(5){animation-delay:.4s;height:35px}
+@keyframes wave{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.4)}}
+.ring-dismiss{padding:14px 48px;border-radius:30px;border:none;background:linear-gradient(135deg,#f0932b,#e84393);color:white;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit;transition:var(--transition)}
+.ring-dismiss:active{transform:scale(.95)}
+.repeat-badge{font-size:10px;padding:2px 6px;border-radius:6px;background:rgba(240,147,43,.15);color:var(--accent2);font-weight:600;margin-left:4px}
+.category-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cat-btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text-secondary);cursor:pointer;font-size:11px;transition:var(--transition);text-align:center}
+.cat-btn .cat-icon{font-size:22px}
+.cat-btn.selected{border-color:var(--accent3);background:rgba(0,210,211,.1);color:var(--accent3)}
+.cat-btn:active{transform:scale(.95)}
+.amount-row{display:flex;align-items:center;gap:8px}
+.amount-symbol{font-size:24px;color:var(--accent3);font-weight:700}
+.amount-input{flex:1;height:52px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg);color:var(--text);padding:0 14px;font-size:22px;outline:none;transition:var(--transition);font-weight:700;text-align:right;font-family:inherit}
+.amount-input:focus{border-color:var(--accent3)}
+.amount-input::placeholder{color:var(--text-muted);font-weight:400}
+.meal-tabs{display:flex;gap:4px;margin-bottom:12px}
+.meal-tab{flex:1;padding:8px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text-secondary);cursor:pointer;font-size:12px;text-align:center;transition:var(--transition);font-family:inherit}
+.meal-tab.active{background:var(--accent5);border-color:var(--accent5);color:white}
+.food-search{position:relative}
+.food-results{position:absolute;top:100%;left:0;right:0;background:var(--card);border:1px solid var(--border);border-radius:0 0 var(--radius-sm) var(--radius-sm);max-height:200px;overflow-y:auto;z-index:20;display:none}
+.food-result{padding:10px 14px;cursor:pointer;font-size:13px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between}
+.food-result:hover{background:var(--card-hover)}
+.food-result .cal{color:var(--accent5);font-weight:600}
+.ootd-view{padding-bottom:100px}
+.ootd-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.ootd-card{background:var(--card);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;transition:var(--transition);cursor:pointer;animation:slideIn .3s ease}
+.ootd-card:active{transform:scale(.97)}
+.ootd-card-img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:var(--bg) center/40% no-repeat;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='70'%3E👗%3C/text%3E%3C/svg%3E")}
+.ootd-card-info{padding:10px 12px}
+.ootd-card-date{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px}
+.ootd-card-note{font-size:11px;color:var(--text-muted);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ootd-card-del{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.6);border:none;color:white;font-size:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:5;opacity:0;transition:var(--transition)}
+.ootd-card:hover .ootd-card-del,.ootd-card:active .ootd-card-del{opacity:1}
+.ootd-card-del:active{background:var(--danger)}
+.ootd-fullimg-overlay{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:200;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ootd-fullimg-overlay img{max-width:95%;max-height:90vh;border-radius:var(--radius-sm);object-fit:contain}
+.memo-view{padding-bottom:100px}
+.memo-list{display:flex;flex-direction:column;gap:10px}
+.memo-card{background:var(--card);border-radius:var(--radius);padding:16px;border:1px solid var(--border);transition:var(--transition);cursor:pointer;animation:slideIn .3s ease;position:relative}
+.memo-card:active{transform:scale(.98)}
+.memo-card-header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.memo-card-icon{font-size:20px}
+.memo-card-title{font-size:15px;font-weight:600;color:var(--text);flex:1}
+.memo-card-date{font-size:11px;color:var(--text-muted)}
+.memo-card-preview{font-size:13px;color:var(--text-secondary);line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.memo-card-del{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:8px;border:none;background:transparent;color:var(--text-muted);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:var(--transition);opacity:0}
+.memo-card:hover .memo-card-del,.memo-card:active .memo-card-del{opacity:1}
+.memo-card-del:active{background:rgba(255,71,87,.15);color:var(--danger)}
+.memo-detail-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:150;display:flex;align-items:center;justify-content:center;cursor:pointer;animation:fadeIn .2s ease}
+.memo-detail-card{background:var(--card);border-radius:var(--radius);padding:24px;width:calc(100% - 40px);max-width:400px;border:1px solid var(--border);cursor:default;max-height:85vh;overflow-y:auto}
+.memo-detail-title{font-size:18px;font-weight:700;color:var(--text);margin-bottom:8px}
+.memo-detail-meta{font-size:12px;color:var(--text-muted);margin-bottom:16px}
+.memo-detail-content{font-size:15px;color:var(--text-secondary);line-height:1.7;white-space:pre-wrap;word-break:break-word}
+/* 读书笔记 */
+.reading-view{padding-bottom:100px}
+.reading-list{display:flex;flex-direction:column;gap:10px}
+.reading-card{background:var(--card);border-radius:var(--radius);padding:16px;border:1px solid var(--border);transition:var(--transition);cursor:pointer;animation:slideIn .3s ease;position:relative;border-left:3px solid var(--accent2)}
+.reading-card:active{transform:scale(.98)}
+.reading-card-header{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.reading-card-book{font-size:15px;font-weight:600;color:var(--text);flex:1}
+.reading-card-author{font-size:12px;color:var(--text-muted)}
+.reading-card-stars{font-size:13px;letter-spacing:1px}
+.reading-card-preview{font-size:13px;color:var(--text-secondary);line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;margin:6px 0}
+.reading-card-meta{font-size:11px;color:var(--text-muted);display:flex;gap:8px;align-items:center}
+.reading-card-chapter{background:var(--tag-bg);color:var(--accent2);padding:2px 8px;border-radius:6px;font-size:11px}
+.reading-card-del{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:8px;border:none;background:transparent;color:var(--text-muted);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:var(--transition);opacity:0}
+.reading-card:hover .reading-card-del,.reading-card:active .reading-card-del{opacity:1}
+.reading-card-del:active{background:rgba(255,71,87,.15);color:var(--danger)}
+.reading-detail-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:150;display:flex;align-items:center;justify-content:center;cursor:pointer;animation:fadeIn .2s ease}
+.reading-detail-card{background:var(--card);border-radius:var(--radius);padding:24px;width:calc(100% - 40px);max-width:400px;border:1px solid var(--border);cursor:default;max-height:85vh;overflow-y:auto}
+.reading-detail-title{font-size:18px;font-weight:700;color:var(--text);margin-bottom:4px}
+.reading-detail-author{font-size:13px;color:var(--text-muted);margin-bottom:8px}
+.reading-detail-stars{font-size:16px;letter-spacing:2px;margin-bottom:12px}
+.reading-detail-meta{font-size:12px;color:var(--text-muted);margin-bottom:16px}
+.reading-detail-content{font-size:15px;color:var(--text-secondary);line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.star-picker{display:flex;gap:4px}
+.star-btn{font-size:24px;cursor:pointer;opacity:.4;transition:var(--transition);background:none;border:none;padding:0;font-family:inherit}
+.star-btn.active{opacity:1}
+.star-btn:active{transform:scale(1.2)}
+@media(min-width:431px){.app-shell,.bottom-bar-inner{border-left:1px solid var(--border);border-right:1px solid var(--border)}}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="header">
+    <div class="header-row">
+      <div class="greeting-block">
+        <div class="greeting" id="greeting">下午好</div>
+        <div class="sub-text" id="subGreeting">今天也要加油哦 ✨</div>
+      </div>
+      <div class="avatar" id="avatar">📋</div>
+      <button class="theme-toggle" id="themeToggle" title="切换主题">🌙</button>
+    </div>
+  </header>
+  <div class="date-nav">
+    <button class="date-nav-btn" id="prevDayBtn">◂</button>
+    <div class="date-display" id="dateDisplay">
+      <div class="weekday" id="weekday">周三</div>
+      <div class="date-str" id="dateStr">2026年7月29日</div>
+      <div class="today-badge" id="todayBadge" style="display:none">今天</div>
+    </div>
+    <button class="date-nav-btn" id="nextDayBtn">▸</button>
+    <button class="date-nav-btn calendar" id="calendarBtn">📅</button>
+  </div>
+
+  <!-- 待办 -->
+  <div id="todoView"><div class="filter-tabs" id="filterTabs"><button class="filter-tab active" data-filter="all">全部</button><button class="filter-tab" data-filter="active">未完成</button><button class="filter-tab" data-filter="done">已完成</button></div><div class="progress-section"><div class="progress-header"><span id="progressLabel">今日进度</span><span class="progress-percent" id="progressPercent">0%</span></div><div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div></div><div class="stats-grid" id="statsGrid"><div class="stat-card"><div class="stat-num" id="totalCount">0</div><div class="stat-label">全部待办</div></div><div class="stat-card"><div class="stat-num" id="doneCount">0</div><div class="stat-label">已完成</div></div></div><div class="todo-list" id="todoList"></div><div class="input-section"><div class="input-row"><input type="text" class="todo-input" id="todoInput" placeholder="添加新的待办..." autocomplete="off"><button class="add-btn" id="addBtn">+</button></div><div class="options-row" id="priorityRow"><span class="pill p-high" data-priority="high">高</span><span class="pill p-mid selected" data-priority="mid">中</span><span class="pill p-low" data-priority="low">低</span></div><div class="options-row" id="tagRow"><span class="pill" data-tag="工作">工作</span><span class="pill selected" data-tag="个人">个人</span><span class="pill" data-tag="学习">学习</span><span class="pill" data-tag="健康">健康</span><span class="pill" data-tag="其他">其他</span></div></div></div>
+
+  <!-- 闹钟 -->
+  <div id="alarmView" class="alarm-view" style="display:none"><div class="module-header"><span class="module-title">⏰ 我的闹钟</span><button class="add-circle-btn orange" id="alarmAddBtn">+</button></div><div class="alarm-list" id="alarmList"></div></div>
+
+  <!-- 记账 -->
+  <div id="expenseView" class="expense-view" style="display:none"><div class="module-header"><span class="module-title">💰 记账</span><button class="add-circle-btn green" id="expenseAddBtn">+</button></div><div class="stats-grid" id="expenseStats"><div class="stat-card"><div class="stat-num" id="expenseTotal" style="background:linear-gradient(135deg,#00d68f,#7bed9f);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">¥0</div><div class="stat-label">今日支出</div></div><div class="stat-card"><div class="stat-num" id="expenseMonth" style="background:linear-gradient(135deg,#00d2d3,#7efff5);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">¥0</div><div class="stat-label">本月支出</div></div></div><div class="expense-list" id="expenseList"></div></div>
+
+  <!-- 舞蹈 -->
+  <div id="danceView" class="dance-view" style="display:none"><div class="module-header"><span class="module-title">💃 舞蹈记录</span><button class="add-circle-btn pink" id="danceAddBtn">+</button></div><div class="dance-list" id="danceList"></div></div>
+
+  <!-- 热量 -->
+  <div id="calorieView" class="calorie-view" style="display:none"><div class="module-header"><span class="module-title">🍽️ 饮食热量</span><button class="add-circle-btn blue" id="calorieAddBtn">+</button></div><div class="stats-grid" id="calStats"><div class="stat-card"><div class="stat-num" id="calTotal" style="background:linear-gradient(135deg,#ff6b6b,#ee5a24);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">0</div><div class="stat-label">今日摄入 (kcal)</div></div><div class="stat-card"><div class="stat-num" id="calCount" style="background:linear-gradient(135deg,#f368e0,#feca57);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">0</div><div class="stat-label">记录条数</div></div></div><div class="calorie-list" id="calorieList"></div></div>
+
+  <!-- OOTD 穿搭 -->
+  <div id="ootdView" class="ootd-view" style="display:none"><div class="module-header"><span class="module-title">👗 每日穿搭</span><button class="add-circle-btn" style="background:linear-gradient(135deg,#6c5ce7,#f368e0)" id="ootdAddBtn">+</button></div><div class="stats-grid" id="ootdStats"><div class="stat-card"><div class="stat-num" id="ootdCount" style="background:linear-gradient(135deg,#f368e0,#feca57);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">0</div><div class="stat-label">总记录</div></div><div class="stat-card"><div class="stat-num" id="ootdWeek" style="background:linear-gradient(135deg,#a29bfe,#6c5ce7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">0</div><div class="stat-label">本周记录</div></div></div><div class="ootd-grid" id="ootdGrid"></div></div>
+
+  <!-- 备忘录 -->
+  <div id="memoView" class="memo-view" style="display:none"><div class="module-header"><span class="module-title">📝 备忘录</span><button class="add-circle-btn" style="background:linear-gradient(135deg,#feca57,#ff9ff3)" id="memoAddBtn">+</button></div><div class="stats-grid" id="memoStats"><div class="stat-card"><div class="stat-num" id="memoCount" style="background:linear-gradient(135deg,#feca57,#ff9ff3);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">0</div><div class="stat-label">全部备忘</div></div><div class="stat-card"><div class="stat-num" id="memoRecent" style="background:linear-gradient(135deg,#a29bfe,#6c5ce7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">0</div><div class="stat-label">最近7天</div></div></div><div class="memo-list" id="memoList"></div></div>
+
+  <!-- 读书笔记 -->
+  <div id="readingView" class="reading-view" style="display:none"><div class="module-header"><span class="module-title">📖 读书笔记</span><button class="add-circle-btn" style="background:linear-gradient(135deg,#0abde3,#006ba6)" id="readingAddBtn">+</button></div><div class="stats-grid" id="readingStats"><div class="stat-card"><div class="stat-num" id="readingCount" style="background:linear-gradient(135deg,#0abde3,#006ba6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">0</div><div class="stat-label">全部笔记</div></div><div class="stat-card"><div class="stat-num" id="readingWeek" style="background:linear-gradient(135deg,#a29bfe,#6c5ce7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">0</div><div class="stat-label">本周笔记</div></div></div><div class="reading-list" id="readingList"></div></div>
+
+  <div class="bottom-bar">
+    <div class="bottom-bar-inner">
+      <button class="tab-btn active" data-view="todo"><span class="tab-icon">📋</span>待办</button>
+      <button class="tab-btn" data-view="alarm"><span class="tab-icon">⏰</span>闹钟<span class="badge" id="alarmBadge" style="display:none">0</span></button>
+      <button class="tab-btn" data-view="expense"><span class="tab-icon">💰</span>记账</button>
+      <button class="tab-btn" data-view="calorie"><span class="tab-icon">🍽️</span>饮食</button>
+      <button class="tab-btn" data-view="ootd"><span class="tab-icon">👗</span>穿搭</button>
+      <button class="tab-btn" data-view="dance"><span class="tab-icon">💃</span>舞蹈</button>
+      <button class="tab-btn" data-view="memo"><span class="tab-icon">📝</span>备忘</button>
+      <button class="tab-btn" data-view="reading"><span class="tab-icon">📖</span>读书</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== 全局 ====================
+const state={
+  currentDate:new Date(),selectedPriority:'mid',selectedTag:'个人',activeFilter:'all',activeView:'todo',
+  alarms:[],alarmTimer:null
+};
+function formatDate(d){return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`}
+function isToday(d){const n=new Date();return d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate()}
+function getWeekday(d){return ['周日','周一','周二','周三','周四','周五','周六'][d.getDay()]}
+function sameDay(a,b){return a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate()}
+function getGreeting(){const h=new Date().getHours();if(h<6)return'夜深了';if(h<9)return'早上好';if(h<12)return'上午好';if(h<14)return'中午好';if(h<18)return'下午好';return'晚上好'}
+function getSubGreeting(){const h=new Date().getHours();if(h<6)return'早点休息💤';if(h<9)return'元气满满🌅';if(h<12)return'加油加油🚀';if(h<14)return'补充能量🍱';if(h<18)return'继续冲刺⚡';return'给自己鼓掌👏'}
+function genId(p){return `${p}_${Date.now()}_${Math.random().toString(36).slice(2,6)}`}
+function escapeHtml(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function dateStr(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function timeStr(d){return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`}
+function dayKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function monthKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`}
+function fmtShort(d){return `${d.getMonth()+1}/${d.getDate()}`}
+
+// ==================== 数据存储 ====================
+function load(key,def=[]){try{const r=localStorage.getItem(key);return r?JSON.parse(r):def}catch{return def}}
+function save(key,v){localStorage.setItem(key,JSON.stringify(v))}
+function loadTodos(d){return load(`todos_${dayKey(d)}`)}
+function saveTodos(d,todos){save(`todos_${dayKey(d)}`,todos)}
+function loadAlarms(){return load('alarms')}
+function saveAlarms(a){save('alarms',a)}
+function loadExpenses(d){return load(`exp_${dayKey(d)}`)}
+function saveExpenses(d,exps){save(`exp_${dayKey(d)}`,exps)}
+function loadAllExpenses(){const r=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('exp_'))r.push(...load(k))}return r}
+function loadDance(){return load('dance')}
+function saveDance(v){save('dance',v)}
+function loadCalories(d){return load(`cal_${dayKey(d)}`)}
+function saveCalories(d,v){save(`cal_${dayKey(d)}`,v)}
+
+// ==================== IndexedDB（视频和图片） ====================
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    const r=indexedDB.open('WorkbenchFiles',1);
+    r.onupgradeneeded=e=>{e.target.result.createObjectStore('files',{keyPath:'id'})};
+    r.onsuccess=e=>resolve(e.target.result);
+    r.onerror=e=>reject(e.target.error);
+  });
+}
+async function storeFile(id,file){
+  const db=await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('files','readwrite');
+    tx.objectStore('files').put({id,file,ts:Date.now()});
+    tx.oncomplete=()=>resolve();
+    tx.onerror=()=>reject(tx.error);
+  });
+}
+async function getFileURL(id){
+  const db=await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('files','readonly');
+    const req=tx.objectStore('files').get(id);
+    req.onsuccess=()=>{const r=req.result;resolve(r?URL.createObjectURL(r.file):null)};
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function deleteFile(id){
+  const db=await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('files','readwrite');
+    tx.objectStore('files').delete(id);
+    tx.oncomplete=()=>resolve();
+    tx.onerror=()=>reject(tx.error);
+  });
+}
+
+// ==================== OOTD 穿搭 ====================
+function loadOOTD(){return load('ootd')}
+function saveOOTD(v){save('ootd',v)}
+function renderOOTD(){
+  if(state.activeView!=='ootd')return;
+  const items=loadOOTD().sort((a,b)=>new Date(b.date)-new Date(a.date));
+  document.getElementById('ootdCount').textContent=items.length;
+  // 本周记录
+  const now=new Date(),weekStart=new Date(now);weekStart.setDate(now.getDate()-now.getDay());
+  const weekCount=items.filter(i=>new Date(i.date)>=weekStart).length;
+  document.getElementById('ootdWeek').textContent=weekCount;
+  const grid=document.getElementById('ootdGrid');
+  if(items.length===0){grid.innerHTML=`<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">👗</div><div class="empty-title">还没有穿搭记录</div><div class="empty-desc">点击右上角 + 拍下今天的穿搭吧</div></div>`;return}
+  grid.innerHTML=items.map(i=>{
+    return `<div class="ootd-card" style="position:relative" data-id="${i.id}">
+      <button class="ootd-card-del" onclick="event.stopPropagation();deleteOOTD('${i.id}')">✕</button>
+      <img class="ootd-card-img" src="" data-imgid="${i.imageId||''}">
+      <div class="ootd-card-info">
+        <div class="ootd-card-date">${fmtShort(new Date(i.date))} · ${getWeekday(new Date(i.date))}</div>
+        ${i.note?`<div class="ootd-card-note">${escapeHtml(i.note)}</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+  // 异步加载图片
+  items.forEach(async i=>{
+    if(i.imageId){
+      try{const url=await getFileURL(i.imageId);const img=grid.querySelector(`img[data-imgid="${i.imageId}"]`);if(img)img.src=url}catch{}
+    }
+  });
+  // 点击卡片查看大图
+  grid.querySelectorAll('.ootd-card').forEach(card=>{
+    card.addEventListener('click',async e=>{
+      if(e.target.closest('.ootd-card-del'))return;
+      const img=card.querySelector('img');
+      if(!img||!img.src||img.src.startsWith('data:'))return;
+      const overlay=document.createElement('div');overlay.className='ootd-fullimg-overlay';
+      overlay.innerHTML=`<img src="${img.src}" alt="穿搭照片">`;
+      overlay.addEventListener('click',()=>overlay.remove());
+      document.body.appendChild(overlay);
+    });
+  });
+}
+async function deleteOOTD(id){
+  const items=loadOOTD(),item=items.find(i=>i.id===id);
+  if(item&&item.imageId)await deleteFile(item.imageId).catch(()=>{});
+  saveOOTD(items.filter(i=>i.id!==id));renderOOTD();
+}
+async function openOOTDForm(){
+  const ex=document.getElementById('ootdFormOverlay');if(ex)ex.remove();
+  let imageFile=null;
+  const overlay=document.createElement('div');overlay.className='modal-overlay';overlay.id='ootdFormOverlay';
+  overlay.innerHTML=`<div class="form-modal" onclick="event.stopPropagation()"><div class="form-title">记录今日穿搭</div>
+    <div class="form-row"><div class="form-group"><label class="form-label">日期</label><input type="date" class="form-input" id="ofDate" value="${dateStr(state.currentDate)}"></div></div>
+    <div class="form-group"><label class="form-label">拍照上传</label><input type="file" class="form-input" id="ofImage" accept="image/*" capture="environment"><img class="preview-img" id="ofPreview" style="display:none;max-height:300px"><div style="font-size:10px;color:var(--text-muted);margin-top:4px">📸 拍下今天的穿搭，照片保存在浏览器本地</div></div>
+    <div class="form-group"><label class="form-label">备注（可选）</label><input type="text" class="form-input" id="ofNote" placeholder="例如：今日通勤穿搭、约会穿搭..."></div>
+    <div class="cal-actions"><button class="cal-btn secondary" id="ofCancel">取消</button><button class="cal-btn primary" id="ofSave">保存</button></div></div>`;
+  document.body.appendChild(overlay);overlay.addEventListener('click',()=>overlay.remove());
+  document.getElementById('ofCancel').addEventListener('click',()=>overlay.remove());
+  document.getElementById('ofImage').addEventListener('change',e=>{imageFile=e.target.files[0];if(imageFile){const p=document.getElementById('ofPreview');p.src=URL.createObjectURL(imageFile);p.style.display='block'}});
+  document.getElementById('ofSave').addEventListener('click',async()=>{
+    const date=document.getElementById('ofDate').value,note=document.getElementById('ofNote').value.trim();
+    if(!date||!imageFile)return;
+    const item={id:genId('ootd'),date,note:note||'',imageId:genId('ootdimg'),createdAt:new Date().toISOString()};
+    try{await storeFile(item.imageId,imageFile)}catch(e){alert('图片保存失败，可能是文件太大');return}
+    const items=loadOOTD();items.push(item);saveOOTD(items);renderOOTD();overlay.remove();
+  });
+}
+
+// ==================== 备忘录 ====================
+function loadMemos(){return load('memos')}
+function saveMemos(v){save('memos',v)}
+function renderMemos(){
+  if(state.activeView!=='memo')return;
+  const items=loadMemos().sort((a,b)=>new Date(b.updatedAt||b.createdAt)-new Date(a.updatedAt||a.createdAt));
+  document.getElementById('memoCount').textContent=items.length;
+  const weekAgo=new Date();weekAgo.setDate(weekAgo.getDate()-7);
+  document.getElementById('memoRecent').textContent=items.filter(i=>new Date(i.createdAt)>=weekAgo).length;
+  const list=document.getElementById('memoList');
+  if(items.length===0){list.innerHTML=`<div class="empty-state"><div class="empty-icon">📝</div><div class="empty-title">还没有备忘录</div><div class="empty-desc">点击右上角 + 记录重要信息</div></div>`;return}
+  list.innerHTML=items.map(m=>`<div class="memo-card" data-id="${m.id}" onclick="viewMemo('${m.id}')">
+    <button class="memo-card-del" onclick="event.stopPropagation();deleteMemo('${m.id}')">✕</button>
+    <div class="memo-card-header"><span class="memo-card-icon">${m.color||'📌'}</span><span class="memo-card-title">${escapeHtml(m.title||'无标题')}</span></div>
+    <div class="memo-card-preview">${escapeHtml(m.content||'')}</div>
+    <div class="memo-card-date">${fmtShort(new Date(m.createdAt))} · ${getWeekday(new Date(m.createdAt))}</div>
+  </div>`).join('')}
+function viewMemo(id){
+  const items=loadMemos(),memo=items.find(m=>m.id===id);if(!memo)return;
+  const overlay=document.createElement('div');overlay.className='memo-detail-overlay';overlay.id='memoDetailOverlay';
+  overlay.innerHTML=`<div class="memo-detail-card" onclick="event.stopPropagation()">
+    <div class="memo-detail-title">${memo.color||'📌'} ${escapeHtml(memo.title||'无标题')}</div>
+    <div class="memo-detail-meta">${formatDate(new Date(memo.createdAt))} · ${memo.updatedAt?'更新于 '+fmtShort(new Date(memo.updatedAt)):''}</div>
+    <div class="memo-detail-content">${escapeHtml(memo.content||'')}</div>
+    <div class="cal-actions" style="margin-top:16px"><button class="cal-btn secondary" id="mdEdit">编辑</button><button class="cal-btn secondary" id="mdClose">关闭</button></div>
+  </div>`;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click',()=>overlay.remove());
+  document.getElementById('mdClose').addEventListener('click',()=>overlay.remove());
+  document.getElementById('mdEdit').addEventListener('click',()=>{overlay.remove();openMemoForm(memo)});
+}
+function deleteMemo(id){const items=loadMemos();saveMemos(items.filter(m=>m.id!==id));renderMemos()}
+function openMemoForm(editMemo){
+  const ex=document.getElementById('memoFormOverlay');if(ex)ex.remove();
+  const colors=['📌','💡','⭐','🔑','⚠️','🎯','💼','❤️','📊','🔖'];
+  let selColor=editMemo?editMemo.color||'📌':'📌';
+  const overlay=document.createElement('div');overlay.className='modal-overlay';overlay.id='memoFormOverlay';
+  overlay.innerHTML=`<div class="form-modal" onclick="event.stopPropagation()"><div class="form-title">${editMemo?'编辑备忘':'新建备忘'}</div>
+    <div class="form-group"><label class="form-label">图标</label><div class="category-grid" id="mfColors">${colors.map(c=>`<button class="cat-btn${c===selColor?' selected':''}" data-color="${c}" style="font-size:22px">${c}</button>`).join('')}</div></div>
+    <div class="form-group"><label class="form-label">标题</label><input type="text" class="form-input" id="mfTitle" placeholder="例如：重要密码、会议记录..." value="${editMemo?escapeHtml(editMemo.title||''):''}"></div>
+    <div class="form-group"><label class="form-label">内容</label><textarea class="form-input" id="mfContent" placeholder="记录你想要保存的重要信息..." rows="4">${editMemo?escapeHtml(editMemo.content||''):''}</textarea></div>
+    <div class="cal-actions"><button class="cal-btn secondary" id="mfCancel">取消</button><button class="cal-btn primary" id="mfSave">${editMemo?'更新':'保存'}</button></div></div>`;
+  document.body.appendChild(overlay);overlay.addEventListener('click',()=>overlay.remove());
+  document.getElementById('mfCancel').addEventListener('click',()=>overlay.remove());
+  document.getElementById('mfColors').addEventListener('click',e=>{const b=e.target.closest('.cat-btn');if(!b)return;document.querySelectorAll('#mfColors .cat-btn').forEach(bb=>bb.classList.remove('selected'));b.classList.add('selected');selColor=b.dataset.color});
+  document.getElementById('mfSave').addEventListener('click',()=>{
+    const title=document.getElementById('mfTitle').value.trim(),content=document.getElementById('mfContent').value.trim();
+    if(!title&&!content)return;
+    if(editMemo){const items=loadMemos();const idx=items.findIndex(m=>m.id===editMemo.id);if(idx!==-1){items[idx].title=title||'无标题';items[idx].content=content;items[idx].color=selColor;items[idx].updatedAt=new Date().toISOString();saveMemos(items)}}
+    else{const items=loadMemos();items.push({id:genId('memo'),title:title||'无标题',content,color:selColor,createdAt:new Date().toISOString()});saveMemos(items)}
+    renderMemos();overlay.remove();
+  });
+}
+
+// ==================== 读书笔记 ====================
+function loadAllReading(){try{return JSON.parse(localStorage.getItem('reading_notes')||'[]')}catch{return[]}}
+function saveAllReading(items){localStorage.setItem('reading_notes',JSON.stringify(items))}
+function renderReading(){
+  if(state.activeView!=='reading')return;
+  const items=loadAllReading().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  document.getElementById('readingCount').textContent=items.length;
+  const weekAgo=new Date();weekAgo.setDate(weekAgo.getDate()-7);
+  document.getElementById('readingWeek').textContent=items.filter(i=>new Date(i.createdAt)>=weekAgo).length;
+  const list=document.getElementById('readingList');
+  if(items.length===0){list.innerHTML='<div class="empty-state"><div class="empty-icon">📖</div><div class="empty-title">还没有读书笔记</div><div class="empty-desc">点击右上角 + 记录你的阅读感悟</div></div>';return}
+  list.innerHTML=items.map(r=>{
+    const stars='⭐'.repeat(r.rating||0)+'☆'.repeat(5-(r.rating||0));
+    return '<div class="reading-card" data-id="'+r.id+'" onclick="viewReading(\''+r.id+'\')">'
+      +'<button class="reading-card-del" onclick="event.stopPropagation();deleteReading(\''+r.id+'\')">✕</button>'
+      +'<div class="reading-card-header"><span class="reading-card-book">'+escapeHtml(r.bookTitle||'未知书名')+'</span></div>'
+      +(r.author?'<div class="reading-card-author">'+escapeHtml(r.author)+'</div>':'')
+      +'<div class="reading-card-stars">'+stars+'</div>'
+      +'<div class="reading-card-preview">'+escapeHtml(r.content||'')+'</div>'
+      +'<div class="reading-card-meta">'
+      +'<span>'+fmtShort(new Date(r.createdAt))+' · '+getWeekday(new Date(r.createdAt))+'</span>'
+      +(r.chapter?'<span class="reading-card-chapter">'+escapeHtml(r.chapter)+'</span>':'')
+      +'</div>'
+      +'</div>'
+  }).join('')
+}
+function viewReading(id){
+  const items=loadAllReading(),item=items.find(r=>r.id===id);if(!item)return;
+  const stars='⭐'.repeat(item.rating||0)+'☆'.repeat(5-(item.rating||0));
+  const overlay=document.createElement('div');overlay.className='reading-detail-overlay';overlay.id='readingDetailOverlay';
+  overlay.innerHTML='<div class="reading-detail-card" onclick="event.stopPropagation()">'
+    +'<div class="reading-detail-title">📖 '+escapeHtml(item.bookTitle||'未知书名')+'</div>'
+    +(item.author?'<div class="reading-detail-author">'+escapeHtml(item.author)+'</div>':'')
+    +'<div class="reading-detail-stars">'+stars+'</div>'
+    +'<div class="reading-detail-meta">'+formatDate(new Date(item.createdAt))+(item.chapter?' · '+escapeHtml(item.chapter):'')+'</div>'
+    +'<div class="reading-detail-content">'+escapeHtml(item.content||'')+'</div>'
+    +'<div class="cal-actions" style="margin-top:16px"><button class="cal-btn secondary" id="rdEdit">编辑</button><button class="cal-btn secondary" id="rdClose">关闭</button></div>'
+    +'</div>';
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click',()=>overlay.remove());
+  document.getElementById('rdClose').addEventListener('click',()=>overlay.remove());
+  document.getElementById('rdEdit').addEventListener('click',()=>{overlay.remove();openReadingForm(item)});
+}
+function deleteReading(id){const items=loadAllReading();saveAllReading(items.filter(r=>r.id!==id));renderReading()}
+function openReadingForm(editItem){
+  const ex=document.getElementById('readingFormOverlay');if(ex)ex.remove();
+  let selRating=editItem?editItem.rating||0:0;
+  const overlay=document.createElement('div');overlay.className='modal-overlay';overlay.id='readingFormOverlay';
+  overlay.innerHTML='<div class="form-modal" onclick="event.stopPropagation()"><div class="form-title">'+(editItem?'编辑读书笔记':'新建读书笔记')+'</div>'
+    +'<div class="form-group"><label class="form-label">书名</label><input type="text" class="form-input" id="rfBook" placeholder="例如：活着、三体..." value="'+(editItem?escapeHtml(editItem.bookTitle||''):'')+'"></div>'
+    +'<div class="form-group"><label class="form-label">作者</label><input type="text" class="form-input" id="rfAuthor" placeholder="例如：余华、刘慈欣..." value="'+(editItem?escapeHtml(editItem.author||''):'')+'"></div>'
+    +'<div class="form-group"><label class="form-label">章节/页码</label><input type="text" class="form-input" id="rfChapter" placeholder="例如：第三章 / P.125" value="'+(editItem?escapeHtml(editItem.chapter||''):'')+'"></div>'
+    +'<div class="form-group"><label class="form-label">评分</label><div class="star-picker" id="rfStars">'
+    +[1,2,3,4,5].map(n=>'<button class="star-btn'+(n<=selRating?' active':'')+'" data-rate="'+n+'">⭐</button>').join('')
+    +'</div></div>'
+    +'<div class="form-group"><label class="form-label">笔记内容</label><textarea class="form-input" id="rfContent" placeholder="记录你的阅读感悟、摘抄、思考..." rows="5">'+(editItem?escapeHtml(editItem.content||''):'')+'</textarea></div>'
+    +'<div class="cal-actions"><button class="cal-btn secondary" id="rfCancel">取消</button><button class="cal-btn primary" id="rfSave">'+(editItem?'更新':'保存')+'</button></div></div>';
+  document.body.appendChild(overlay);overlay.addEventListener('click',()=>overlay.remove());
+  document.getElementById('rfCancel').addEventListener('click',()=>overlay.remove());
+  document.getElementById('rfStars').addEventListener('click',e=>{
+    const b=e.target.closest('.star-btn');if(!b)return;
+    selRating=parseInt(b.dataset.rate);
+    document.querySelectorAll('#rfStars .star-btn').forEach(bb=>bb.classList.toggle('active',parseInt(bb.dataset.rate)<=selRating));
+  });
+  document.getElementById('rfSave').addEventListener('click',()=>{
+    const bookTitle=document.getElementById('rfBook').value.trim();
+    const author=document.getElementById('rfAuthor').value.trim();
+    const chapter=document.getElementById('rfChapter').value.trim();
+    const content=document.getElementById('rfContent').value.trim();
+    if(!bookTitle&&!content)return;
+    if(editItem){
+      const items=loadAllReading();const idx=items.findIndex(r=>r.id===editItem.id);
+      if(idx!==-1){items[idx].bookTitle=bookTitle||'未知书名';items[idx].author=author;items[idx].chapter=chapter;items[idx].rating=selRating;items[idx].content=content;items[idx].updatedAt=new Date().toISOString();saveAllReading(items)}
+    }else{
+      const items=loadAllReading();items.push({id:genId('reading'),bookTitle:bookTitle||'未知书名',author,chapter,rating:selRating,content,createdAt:new Date().toISOString()});saveAllReading(items);
+    }
+    renderReading();overlay.remove();
+  });
+}
+// ==================== 视图切换 ====================
+const views=['todo','alarm','expense','calorie','ootd','dance','memo','reading'];
+function switchView(v){
+  state.activeView=v;
+  views.forEach(vv=>{document.getElementById(vv+'View').style.display=vv===v?'block':'none'});
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
+  document.getElementById('avatar').textContent={'todo':'📋','alarm':'⏰','expense':'💰','dance':'💃','calorie':'🍽️','ootd':'👗','memo':'📝','reading':'📖'}[v];
+  if(v==='todo')renderTodos();else if(v==='alarm')renderAlarms();else if(v==='expense')renderExpenses();else if(v==='dance')renderDance();else if(v==='calorie')renderCalories();else if(v==='ootd')renderOOTD();else if(v==='memo')renderMemos();else if(v==='reading')renderReading();
+  document.getElementById('greeting').textContent={'todo':getGreeting(),'alarm':'闹钟管理','expense':'记账管理','dance':'舞蹈记录','calorie':'饮食热量','ootd':'每日穿搭','memo':'备忘录','reading':'读书笔记'}[v];
+  document.getElementById('subGreeting').textContent={'todo':getSubGreeting(),'alarm':'设置提醒不误事','expense':'记录每一笔花销','dance':'记录每次练习','calorie':'记录每日饮食','ootd':'记录每日穿搭','memo':'记录重要信息','reading':'记录阅读感悟'}[v];
+}
+
+// ==================== 待办 ====================
+function getFilteredTodos(todos){if(state.activeFilter==='active')return todos.filter(t=>!t.done);if(state.activeFilter==='done')return todos.filter(t=>t.done);return todos}
+function renderTodos(){
+  if(state.activeView!=='todo')return;
+  const todos=loadTodos(state.currentDate),filtered=getFilteredTodos(todos);
+  const total=todos.length,done=todos.filter(t=>t.done).length,pct=total===0?0:Math.round((done/total)*100);
+  document.getElementById('progressLabel').textContent=isToday(state.currentDate)?'今日进度':`${formatDate(state.currentDate)} 进度`;
+  document.getElementById('progressPercent').textContent=`${pct}%`;
+  document.getElementById('progressFill').style.width=`${pct}%`;
+  document.getElementById('totalCount').textContent=total;document.getElementById('doneCount').textContent=done;
+  const list=document.getElementById('todoList');
+  if(filtered.length===0){const msgs={all:{icon:'📝',title:'还没有待办',desc:'点击下方输入框添加第一个待办吧'},active:{icon:'🎉',title:'全部完成！',desc:'太棒了，今天的任务都搞定了'},done:{icon:'📋',title:'还没有已完成的',desc:'完成一个待办来看看吧'}};const m=msgs[state.activeFilter]||msgs.all;list.innerHTML=`<div class="empty-state"><div class="empty-icon">${m.icon}</div><div class="empty-title">${m.title}</div><div class="empty-desc">${m.desc}</div></div>`;return}
+  list.innerHTML=filtered.map((t,i)=>`<div class="todo-item ${t.done?'completed':''}" data-id="${t.id}" style="animation-delay:${i*.03}s"><div class="check-circle" onclick="toggleTodo('${t.id}')">✓</div><div class="todo-content"><div class="todo-text">${escapeHtml(t.text)}</div><div class="todo-meta"><span class="tag">${escapeHtml(t.tag||'个人')}</span>${t.priority?`<span class="priority-dot ${t.priority}"></span>`:''}</div></div><button class="delete-btn" onclick="deleteTodo('${t.id}')">✕</button></div>`).join('')}
+function addTodo(){const input=document.getElementById('todoInput'),text=input.value.trim();if(!text)return;const todos=loadTodos(state.currentDate),nt={id:genId('todo'),text,priority:state.selectedPriority,tag:state.selectedTag,done:false,createdAt:new Date().toISOString()};state.selectedPriority==='high'?todos.unshift(nt):todos.splice(todos.reduce((a,t,i)=>t.priority==='high'?i:a,-1)+1,0,nt);saveTodos(state.currentDate,todos);input.value='';input.focus();renderTodos()}
+function toggleTodo(id){const todos=loadTodos(state.currentDate),idx=todos.findIndex(t=>t.id===id);if(idx===-1)return;const t=todos[idx];t.done=!t.done;if(t.done)t.completedAt=new Date().toISOString();else delete t.completedAt;todos.splice(idx,1);if(t.done)todos.push(t);else{todos.splice(todos.findIndex(x=>x.done)===-1?todos.length:todos.findIndex(x=>x.done),0,t)}saveTodos(state.currentDate,todos);renderTodos()}
+function deleteTodo(id){const el=document.querySelector(`.todo-item[data-id="${id}"]`);if(el){el.classList.add('removing');setTimeout(()=>{saveTodos(state.currentDate,loadTodos(state.currentDate).filter(t=>t.id!==id));renderTodos()},280)}else{saveTodos(state.currentDate,loadTodos(state.currentDate).filter(t=>t.id!==id));renderTodos()}}
+
+// ==================== 闹钟（含定期） ====================
+const REPEAT_LABELS={none:'不重复',daily:'每天',weekly:'每周',monthly:'每月',quarterly:'每季',yearly:'每年',weekday:'工作日',weekend:'非工作日'};
+function getRepeatText(alarm){return alarm.repeat&&alarm.repeat!=='none'?REPEAT_LABELS[alarm.repeat]||'':''}
+function calcNextRepeat(alarm){
+  const dt=new Date(alarm.datetime),now=new Date();
+  if(dt>now)return dt;
+  let next=new Date(dt);
+  switch(alarm.repeat){
+    case'daily':while(next<=now)next.setDate(next.getDate()+1);break;
+    case'weekly':while(next<=now)next.setDate(next.getDate()+7);break;
+    case'monthly':while(next<=now)next.setMonth(next.getMonth()+1);break;
+    case'quarterly':while(next<=now)next.setMonth(next.getMonth()+3);break;
+    case'yearly':while(next<=now)next.setFullYear(next.getFullYear()+1);break;
+    case'weekday':next.setDate(next.getDate()+1);while(next<=now||next.getDay()===0||next.getDay()===6)next.setDate(next.getDate()+1);break;
+    case'weekend':next.setDate(next.getDate()+1);while(next<=now||(next.getDay()!==0&&next.getDay()!==6))next.setDate(next.getDate()+1);break;
+    default:return null;
+  }
+  return next;
+}
+function renderAlarms(){
+  if(state.activeView!=='alarm')return;
+  state.alarms=loadAlarms();
+  const list=document.getElementById('alarmList'),now=new Date();
+  const sorted=[...state.alarms].sort((a,b)=>{const aFired=!a.repeat||a.repeat==='none'?new Date(a.datetime)<=now:false;const bFired=!b.repeat||b.repeat==='none'?new Date(b.datetime)<=now:false;if(aFired!==bFired)return aFired?1:-1;return new Date(a.datetime)-new Date(b.datetime)});
+  updateAlarmBadge();
+  if(sorted.length===0){list.innerHTML=`<div class="empty-state"><div class="empty-icon">⏰</div><div class="empty-title">还没有闹钟</div><div class="empty-desc">点击右上角 + 添加新闹钟</div></div>`;return}
+  list.innerHTML=sorted.map(a=>{const dt=new Date(a.datetime),isRec=a.repeat&&a.repeat!=='none',fired=!isRec&&dt<=now;const statusText=isRec?REPEAT_LABELS[a.repeat]:(fired?'已过期':'即将提醒'),statusCls=isRec?'upcoming':(fired?'passed':'upcoming');
+    return`<div class="list-item ${fired&&!isRec?'fired':''}" style="opacity:${fired&&!isRec?'.45':'1'}"><div class="alarm-icon">${fired&&!isRec?'🔕':'🔔'}</div><div class="todo-content"><div class="todo-text">${escapeHtml(a.label||'闹钟')}</div><div class="todo-meta"><span class="tag">${timeStr(dt)}</span><span class="tag" style="background:rgba(240,147,43,.12);color:var(--accent2)">${statusText}</span></div></div><button class="delete-btn" style="opacity:1" onclick="deleteAlarm('${a.id}')">✕</button></div>`}).join('')}
+function updateAlarmBadge(){const now=new Date();const upcoming=state.alarms.filter(a=>{if(a.repeat&&a.repeat!=='none')return true;return new Date(a.datetime)>now}).length;const badge=document.getElementById('alarmBadge');if(upcoming>0){badge.style.display='flex';badge.textContent=upcoming}else{badge.style.display='none'}}
+function deleteAlarm(id){state.alarms=state.alarms.filter(a=>a.id!==id);saveAlarms(state.alarms);scheduleNextAlarm();renderAlarms()}
+function openAlarmForm(editAlarm){
+  const ex=document.getElementById('alarmFormOverlay');if(ex)ex.remove();
+  const overlay=document.createElement('div');overlay.className='modal-overlay';overlay.id='alarmFormOverlay';
+  const edt=editAlarm?new Date(editAlarm.datetime):null;
+  overlay.innerHTML=`<div class="form-modal" onclick="event.stopPropagation()"><div class="form-title">${editAlarm?'编辑闹钟':'新建闹钟'}</div>
+    <div class="form-row"><div class="form-group"><label class="form-label">日期</label><input type="date" class="form-input" id="afDate" value="${edt?dateStr(edt):dateStr(new Date())}"></div>
+    <div class="form-group"><label class="form-label">时间</label><input type="time" class="form-input" id="afTime" value="${edt?timeStr(edt):'09:00'}"></div></div>
+    <div class="form-group"><label class="form-label">标签</label><input type="text" class="form-input" id="afLabel" placeholder="例如：开会、起床、吃药..." value="${editAlarm?escapeHtml(editAlarm.label||''):''}"></div>
+    <div class="form-group"><label class="form-label">重复</label><select class="form-select" id="afRepeat">${Object.entries(REPEAT_LABELS).map(([k,v])=>`<option value="${k}" ${editAlarm&&editAlarm.repeat===k?'selected':''}>${v}</option>`).join('')}</select></div>
+    <div class="cal-actions"><button class="cal-btn secondary" id="afCancel">取消</button><button class="cal-btn primary" id="afSave">${editAlarm?'更新':'保存'}</button></div></div>`;
+  document.body.appendChild(overlay);overlay.addEventListener('click',()=>overlay.remove());
+  document.getElementById('afCancel').addEventListener('click',()=>overlay.remove());
+  document.getElementById('afSave').addEventListener('click',()=>{
+    const dv=document.getElementById('afDate').value,tv=document.getElementById('afTime').value,label=document.getElementById('afLabel').value.trim(),repeat=document.getElementById('afRepeat').value;
+    if(!dv||!tv)return;
+    const alarm={id:editAlarm?editAlarm.id:genId('alarm'),label:label||'闹钟',datetime:new Date(`${dv}T${tv}:00`).toISOString(),repeat,createdAt:editAlarm?editAlarm.createdAt:new Date().toISOString()};
+    if(editAlarm)state.alarms=state.alarms.map(a=>a.id===alarm.id?alarm:a);else state.alarms.push(alarm);
+    saveAlarms(state.alarms);scheduleNextAlarm();renderAlarms();overlay.remove();
+  });
+}
+
+let audioCtx=null;
+function playAlarmSound(){try{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();const b=(f,t,d)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.01,t+d);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+d)};const n=audioCtx.currentTime;for(let i=0;i<8;i++)b(i%2===0?880:660,n+i*.55,.35)}catch(e){}}
+function triggerAlarm(alarm){
+  if('Notification'in window&&Notification.permission==='default')Notification.requestPermission();
+  if('Notification'in window&&Notification.permission==='granted')new Notification(alarm.label,{body:`闹钟 — ${timeStr(new Date(alarm.datetime))}`,icon:'🔔'});
+  const overlay=document.createElement('div');overlay.className='ring-overlay';overlay.id='ringOverlay';
+  overlay.innerHTML=`<div class="ring-bell">🔔</div><div class="ring-waves"><div class="ring-wave"></div><div class="ring-wave"></div><div class="ring-wave"></div><div class="ring-wave"></div><div class="ring-wave"></div></div><div class="ring-label">${escapeHtml(alarm.label)}</div><div class="ring-time">⏰ ${timeStr(new Date(alarm.datetime))}</div><div class="ring-date">${formatDate(new Date(alarm.datetime))}</div><button class="ring-dismiss" id="dismissAlarm">关闭闹钟</button>`;
+  document.body.appendChild(overlay);playAlarmSound();
+  document.getElementById('dismissAlarm').addEventListener('click',()=>{overlay.remove();if(audioCtx)audioCtx.close();audioCtx=null;});
+}
+
+function scheduleNextAlarm(){
+  if(state.alarmTimer)clearTimeout(state.alarmTimer);
+  const now=new Date();let candidates=[];
+  state.alarms.forEach(a=>{if(a.repeat&&a.repeat!=='none'){const n=calcNextRepeat(a);if(n&&n>now)candidates.push({...a,datetime:n.toISOString()})}else if(new Date(a.datetime)>now)candidates.push({...a})});
+  candidates.sort((a,b)=>new Date(a.datetime)-new Date(b.datetime));
+  if(candidates.length===0)return;
+  const next=candidates[0],delay=new Date(next.datetime)-now;
+  if(delay>30*24*60*60*1000)return;
+  state.alarmTimer=setTimeout(()=>{
+    const orig=state.alarms.find(a=>a.id===next.id);
+    if(orig)triggerAlarm(orig);
+    if(orig&&orig.repeat&&orig.repeat!=='none'){const nn=calcNextRepeat(orig);if(nn)orig.datetime=nn.toISOString();saveAlarms(state.alarms)}else{state.alarms=state.alarms.filter(a=>a.id!==next.id);saveAlarms(state.alarms)}
+    scheduleNextAlarm();if(state.activeView==='alarm')renderAlarms();else updateAlarmBadge();
+  },delay);
+}
+
+// ==================== 记账 ====================
+const EXPENSE_CATS={taxi:{icon:'🚕',label:'打车'},train:{icon:'🚄',label:'高铁'},flight:{icon:'✈️',label:'飞机'},bus:{icon:'🚌',label:'公交'},food:{icon:'🍜',label:'餐饮'},shop:{icon:'🛒',label:'购物'},home:{icon:'🏠',label:'住房'},fun:{icon:'🎮',label:'娱乐'},medical:{icon:'💊',label:'医疗'},edu:{icon:'📚',label:'教育'},other:{icon:'💡',label:'其他'}};
+let expenseEditCat='other';
+function renderExpenses(){
+  if(state.activeView!=='expense')return;
+  const exps=loadExpenses(state.currentDate).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  const todayTotal=exps.reduce((s,e)=>s+e.amount,0);
+  const allExps=loadAllExpenses(),thisMonth=allExps.filter(e=>e.date.startsWith(monthKey(state.currentDate)));
+  const monthTotal=thisMonth.reduce((s,e)=>s+e.amount,0);
+  document.getElementById('expenseTotal').textContent=`¥${todayTotal.toFixed(2)}`;
+  document.getElementById('expenseMonth').textContent=`¥${monthTotal.toFixed(2)}`;
+  const list=document.getElementById('expenseList');
+  if(exps.length===0){list.innerHTML=`<div class="empty-state"><div class="empty-icon">💰</div><div class="empty-title">今天还没记账</div><div class="empty-desc">点击右上角 + 记录第一笔支出</div></div>`;return}
+  list.innerHTML=exps.map(e=>{const c=EXPENSE_CATS[e.category]||EXPENSE_CATS.other;return`<div class="list-item"><span style="font-size:28px">${c.icon}</span><div class="todo-content"><div class="todo-text">${escapeHtml(e.note||c.label)}</div><div class="todo-meta"><span class="tag">${c.label}</span><span class="tag">${timeStr(new Date(e.createdAt))}</span></div></div><div style="font-size:16px;font-weight:700;color:var(--accent3);white-space:nowrap">¥${e.amount.toFixed(2)}</div><button class="delete-btn" onclick="deleteExpense('${e.id}')">✕</button></div>`}).join('')}
+function deleteExpense(id){const exps=loadExpenses(state.currentDate);saveExpenses(state.currentDate,exps.filter(e=>e.id!==id));renderExpenses()}
+function openExpenseForm(){
+  const ex=document.getElementById('expFormOverlay');if(ex)ex.remove();
+  expenseEditCat='other';
+  const overlay=document.createElement('div');overlay.className='modal-overlay';overlay.id='expFormOverlay';
+  overlay.innerHTML=`<div class="form-modal" onclick="event.stopPropagation()"><div class="form-title">记一笔</div>
+    <div class="form-group"><label class="form-label">金额</label><div class="amount-row"><span class="amount-symbol">¥</span><input type="number" class="amount-input" id="efAmount" placeholder="0.00" step="0.01" min="0"></div></div>
+    <div class="form-group"><label class="form-label">分类</label><div class="category-grid" id="efCats">${Object.entries(EXPENSE_CATS).map(([k,v])=>`<button class="cat-btn${k==='other'?' selected':''}" data-cat="${k}"><span class="cat-icon">${v.icon}</span>${v.label}</button>`).join('')}</div></div>
+    <div class="form-group"><label class="form-label">备注</label><input type="text" class="form-input" id="efNote" placeholder="例如：午餐、打车去公司..."></div>
+    <div class="cal-actions"><button class="cal-btn secondary" id="efCancel">取消</button><button class="cal-btn primary" id="efSave">保存</button></div></div>`;
+  document.body.appendChild(overlay);overlay.addEventListener('click',()=>overlay.remove());
+  document.getElementById('efCancel').addEventListener('click',()=>overlay.remove());
+  document.getElementById('efCats').addEventListener('click',e=>{const b=e.target.closest('.cat-btn');if(!b)return;document.querySelectorAll('#efCats .cat-btn').forEach(bb=>bb.classList.remove('selected'));b.classList.add('selected');expenseEditCat=b.dataset.cat});
+  document.getElementById('efSave').addEventListener('click',()=>{
+    const amount=parseFloat(document.getElementById('efAmount').value);if(!amount||amount<=0)return;
+    const exps=loadExpenses(state.currentDate);
+    exps.push({id:genId('exp'),amount,category:expenseEditCat,note:document.getElementById('efNote').value.trim(),date:dayKey(state.currentDate),createdAt:new Date().toISOString()});
+    saveExpenses(state.currentDate,exps);renderExpenses();overlay.remove();
+  });
+}
+
+// ==================== 舞蹈 ====================
+function renderDance(){
+  if(state.activeView!=='dance')return;
+  const items=loadDance().sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const list=document.getElementById('danceList');
+  if(items.length===0){list.innerHTML=`<div class="empty-state"><div class="empty-icon">💃</div><div class="empty-title">还没有舞蹈记录</div><div class="empty-desc">点击右上角 + 添加你的第一个舞蹈视频</div></div>`;return}
+  list.innerHTML=items.map(d=>`<div class="list-item"><span style="font-size:28px">💃</span><div class="todo-content"><div class="todo-text">${escapeHtml(d.title||'舞蹈记录')}</div><div class="todo-meta"><span class="tag">${formatDate(new Date(d.date))}</span>${d.hasVideo?'<span class="tag" style="background:rgba(0,210,211,.12);color:var(--accent3)">📹 有视频</span>':''}</div>${d.note?`<div style="font-size:12px;color:var(--text-muted);margin-top:4px">${escapeHtml(d.note)}</div>`:''}</div><button class="delete-btn" style="opacity:0" onclick="deleteDance('${d.id}')">✕</button></div>`).join('')
+}
+async function deleteDance(id){const items=loadDance(),item=items.find(d=>d.id===id);if(item&&item.videoId)await deleteFile(item.videoId).catch(()=>{});saveDance(items.filter(d=>d.id!==id));renderDance()}
+async function openDanceForm(){
+  const ex=document.getElementById('danceFormOverlay');if(ex)ex.remove();
+  let videoFile=null;
+  const overlay=document.createElement('div');overlay.className='modal-overlay';overlay.id='danceFormOverlay';
+  overlay.innerHTML=`<div class="form-modal" onclick="event.stopPropagation()"><div class="form-title">添加舞蹈记录</div>
+    <div class="form-group"><label class="form-label">标题</label><input type="text" class="form-input" id="dfTitle" placeholder="例如：K-pop 基本功训练"></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">日期</label><input type="date" class="form-input" id="dfDate" value="${dateStr(state.currentDate)}"></div></div>
+    <div class="form-group"><label class="form-label">备注</label><textarea class="form-input" id="dfNote" placeholder="练习心得..." rows="2"></textarea></div>
+    <div class="form-group"><label class="form-label">上传视频</label><input type="file" class="form-input" id="dfVideo" accept="video/*" capture="environment"><div style="font-size:10px;color:var(--text-muted);margin-top:4px">⚠️ 视频保存在浏览器本地，受限于存储空间（建议<50MB）</div><video class="preview-video" id="dfPreview" controls style="display:none"></video></div>
+    <div class="cal-actions"><button class="cal-btn secondary" id="dfCancel">取消</button><button class="cal-btn primary" id="dfSave">保存</button></div></div>`;
+  document.body.appendChild(overlay);overlay.addEventListener('click',()=>overlay.remove());
+  document.getElementById('dfCancel').addEventListener('click',()=>overlay.remove());
+  document.getElementById('dfVideo').addEventListener('change',e=>{videoFile=e.target.files[0];if(videoFile){const p=document.getElementById('dfPreview');p.src=URL.createObjectURL(videoFile);p.style.display='block'}});
+  document.getElementById('dfSave').addEventListener('click',async()=>{
+    const title=document.getElementById('dfTitle').value.trim(),date=document.getElementById('dfDate').value,note=document.getElementById('dfNote').value.trim();
+    if(!title||!date)return;
+    const item={id:genId('dance'),title,date,note,hasVideo:!!videoFile,createdAt:new Date().toISOString()};
+    if(videoFile){item.videoId=genId('video');try{await storeFile(item.videoId,videoFile)}catch(e){alert('视频保存失败，可能是文件太大');item.videoId=null;item.hasVideo=false}}
+    const items=loadDance();items.push(item);saveDance(items);renderDance();overlay.remove();
+  });
+}
+
+// ==================== 热量记录 ====================
+const FOOD_DB=[
+  {name:'米饭(100g)',cal:116},{name:'馒头(100g)',cal:223},{name:'面条(100g)',cal:110},{name:'饺子(10个)',cal:420},{name:'包子(1个)',cal:230},{name:'油条(1根)',cal:270},{name:'鸡蛋(1个)',cal:70},{name:'牛奶(250ml)',cal:155},{name:'豆浆(250ml)',cal:35},
+  {name:'红烧肉(100g)',cal:350},{name:'宫保鸡丁(100g)',cal:220},{name:'回锅肉(100g)',cal:310},{name:'清蒸鱼(100g)',cal:110},{name:'西红柿炒蛋(100g)',cal:85},{name:'麻婆豆腐(100g)',cal:130},{name:'炒青菜(100g)',cal:45},
+  {name:'火锅(人均)',cal:800},{name:'冒菜(份)',cal:550},{name:'麻辣烫(份)',cal:500},{name:'汉堡(1个)',cal:550},{name:'薯条(中份)',cal:320},{name:'炸鸡(100g)',cal:290},{name:'披萨(1片)',cal:285},
+  {name:'苹果(1个)',cal:95},{name:'香蕉(1根)',cal:105},{name:'橙子(1个)',cal:62},{name:'西瓜(500g)',cal:150},{name:'葡萄(100g)',cal:70},{name:'酸奶(200ml)',cal:140},{name:'冰淇淋(1球)',cal:180},
+  {name:'面包(1片)',cal:80},{name:'三明治(1个)',cal:320},{name:'寿司(6个)',cal:300},{name:'沙拉(份)',cal:120},{name:'咖啡(300ml)',cal:30},{name:'奶茶(杯)',cal:350},{name:'可乐(330ml)',cal:140}
+];
+const MEAL_NAMES={breakfast:'🥐 早餐',lunch:'🍱 午餐',dinner:'🍲 晚餐',snack:'🍪 加餐'};
+
+function renderCalories(){
+  if(state.activeView!=='calorie')return;
+  const items=loadCalories(state.currentDate).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  const total=items.reduce((s,i)=>s+(i.calories||0),0);
+  document.getElementById('calTotal').textContent=total;document.getElementById('calCount').textContent=items.length;
+  const list=document.getElementById('calorieList');
+  if(items.length===0){list.innerHTML=`<div class="empty-state"><div class="empty-icon">🍽️</div><div class="empty-title">今天还没记录饮食</div><div class="empty-desc">点击右上角 + 记录第一餐</div></div>`;return}
+  list.innerHTML=items.map((i,idx)=>`<div class="list-item" style="animation-delay:${idx*.03}s"><span style="font-size:28px">${MEAL_NAMES[i.meal]?.split(' ')[0]||'🍽️'}</span><div class="todo-content"><div class="todo-text">${escapeHtml(i.foodName||'未知食物')}</div><div class="todo-meta"><span class="tag">${MEAL_NAMES[i.meal]||i.meal}</span><span class="tag" style="background:rgba(255,107,107,.12);color:var(--accent4)">${i.calories||0} kcal</span>${i.note?`<span class="tag">${escapeHtml(i.note)}</span>`:''}</div></div>${i.imageId?`<img src="${i._thumb||''}" style="width:40px;height:40px;border-radius:8px;object-fit:cover;cursor:pointer" onclick="viewCalImage('${i.imageId}')" onerror="this.style.display='none'" data-imgid="${i.imageId}" class="cal-thumb">`:''}<button class="delete-btn" onclick="deleteCalorie('${i.id}')">✕</button></div>`).join('');
+  // 异步加载缩略图
+  items.forEach(async i=>{
+    if(i.imageId&&!i._thumb){
+      try{
+        i._thumb=await getFileURL(i.imageId);
+        if(state.activeView==='calorie'){
+          const img=document.querySelector('.cal-thumb[data-imgid="'+i.imageId+'"]');
+          if(img)img.src=i._thumb
+        }
+      }catch(e){}
+    }
+  })
+}
+async function viewCalImage(imageId){try{const url=await getFileURL(imageId);const w=window.open('');w.document.write(`<img src="${url}" style="max-width:100%;max-height:100vh">`)}catch{}}
+async function deleteCalorie(id){const items=loadCalories(state.currentDate),item=items.find(i=>i.id===id);if(item&&item.imageId)await deleteFile(item.imageId).catch(()=>{});saveCalories(state.currentDate,items.filter(i=>i.id!==id));renderCalories()}
+
+let calMeal='lunch',calFood='',calAmount=0;
+async function openCalorieForm(){
+  const ex=document.getElementById('calFormOverlay');if(ex)ex.remove();
+  let imageFile=null;
+  calMeal='lunch';calFood='';calAmount=0;
+  const overlay=document.createElement('div');overlay.className='modal-overlay';overlay.id='calFormOverlay';
+  overlay.innerHTML=`<div class="form-modal" onclick="event.stopPropagation()"><div class="form-title">记录饮食</div>
+    <div class="form-group"><label class="form-label">餐别</label><div class="meal-tabs" id="cfMeals">${Object.entries(MEAL_NAMES).map(([k,v])=>`<button class="meal-tab${k===calMeal?' active':''}" data-meal="${k}">${v}</button>`).join('')}</div></div>
+    <div class="form-group food-search"><label class="form-label">食物名称 <span style="color:var(--text-muted);font-weight:400">(搜索常见食物自动填热量)</span></label><input type="text" class="form-input" id="cfFood" placeholder="输入食物名搜索..." autocomplete="off"><div class="food-results" id="cfFoodResults"></div></div>
+    <div class="form-group"><label class="form-label">热量 (kcal)</label><input type="number" class="form-input" id="cfCal" placeholder="自动或手动填写" min="0"></div>
+    <div class="form-group"><label class="form-label">备注</label><input type="text" class="form-input" id="cfNote" placeholder="例如：份量、口味..."></div>
+    <div class="form-group"><label class="form-label">拍照</label><input type="file" class="form-input" id="cfImage" accept="image/*" capture="environment"><img class="preview-img" id="cfPreview" style="display:none"></div>
+    <div class="cal-actions"><button class="cal-btn secondary" id="cfCancel">取消</button><button class="cal-btn primary" id="cfSave">保存</button></div></div>`;
+  document.body.appendChild(overlay);overlay.addEventListener('click',()=>overlay.remove());
+  document.getElementById('cfCancel').addEventListener('click',()=>overlay.remove());
+  document.getElementById('cfMeals').addEventListener('click',e=>{const b=e.target.closest('.meal-tab');if(!b)return;calMeal=b.dataset.meal;document.querySelectorAll('#cfMeals .meal-tab').forEach(bb=>bb.classList.toggle('active',bb.dataset.meal===calMeal))});
+  const foodInput=document.getElementById('cfFood'),foodRes=document.getElementById('cfFoodResults'),calInput=document.getElementById('cfCal');
+  foodInput.addEventListener('input',()=>{const q=foodInput.value.trim();if(!q){foodRes.style.display='none';return}const matches=FOOD_DB.filter(f=>f.name.includes(q)).slice(0,8);if(matches.length===0){foodRes.style.display='none';return}foodRes.innerHTML=matches.map(f=>`<div class="food-result" data-cal="${f.cal}" data-name="${f.name}"><span>${f.name}</span><span class="cal">${f.cal} kcal</span></div>`).join('');foodRes.style.display='block'});
+  foodRes.addEventListener('click',e=>{const r=e.target.closest('.food-result');if(!r)return;calFood=r.dataset.name;calAmount=parseInt(r.dataset.cal);foodInput.value=calFood;calInput.value=calAmount;foodRes.style.display='none'});
+  document.getElementById('cfImage').addEventListener('change',e=>{imageFile=e.target.files[0];if(imageFile){const p=document.getElementById('cfPreview');p.src=URL.createObjectURL(imageFile);p.style.display='block'}});
+  document.getElementById('cfSave').addEventListener('click',async()=>{
+    const foodName=document.getElementById('cfFood').value.trim()||calFood||'未知食物';
+    const calories=parseInt(document.getElementById('cfCal').value)||calAmount||0;
+    const note=document.getElementById('cfNote').value.trim();
+    const item={id:genId('cal'),meal:calMeal,foodName,calories,note:note||'',hasImage:!!imageFile,createdAt:new Date().toISOString()};
+    if(imageFile){item.imageId=genId('img');try{await storeFile(item.imageId,imageFile)}catch(e){alert('图片保存失败');item.imageId=null}}
+    const items=loadCalories(state.currentDate);items.push(item);saveCalories(state.currentDate,items);renderCalories();overlay.remove();
+  });
+}
+
+// ==================== 日历 ====================
+let calYear,calMonth,calCallback;
+function openCalendar(cb){calCallback=cb;const d=state.currentDate;calYear=d.getFullYear();calMonth=d.getMonth();showCalendarModal()}
+function showCalendarModal(){const ex=document.getElementById('calOverlay');if(ex)ex.remove();const overlay=document.createElement('div');overlay.className='modal-overlay';overlay.id='calOverlay';overlay.innerHTML=renderCalHTML();document.body.appendChild(overlay);overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove()});bindCalEvents(overlay)}
+function renderCalHTML(){const months=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];const wdays=['日','一','二','三','四','五','六'];const fd=new Date(calYear,calMonth,1).getDay(),dim=new Date(calYear,calMonth+1,0).getDate();const today=new Date(),sel=state.currentDate;let h=`<div class="calendar-modal" onclick="event.stopPropagation()"><div class="cal-header"><button class="cal-nav" id="calPrev">◂</button><span class="cal-month">${calYear}年${months[calMonth]}</span><button class="cal-nav" id="calNext">▸</button></div><div class="cal-weekdays">${wdays.map(w=>`<span>${w}</span>`).join('')}</div><div class="cal-days">`;for(let i=0;i<fd;i++){const d=new Date(calYear,calMonth,-fd+i+2);h+=`<span class="cal-day other-month" data-date="${dateStr(d)}">${d.getDate()}</span>`}for(let d=1;d<=dim;d++){const dt=new Date(calYear,calMonth,d),cls=[];if(sameDay(dt,today))cls.push('today');if(sameDay(dt,sel))cls.push('selected');h+=`<span class="cal-day ${cls.join(' ')}" data-date="${dateStr(dt)}">${d}</span>`}const rem=(7-(fd+dim)%7)%7;for(let i=1;i<=rem;i++){const dt=new Date(calYear,calMonth+1,i);h+=`<span class="cal-day other-month" data-date="${dateStr(dt)}">${i}</span>`}h+=`</div><div class="cal-actions"><button class="cal-btn secondary" id="calToday">回到今天</button><button class="cal-btn primary" id="calConfirm">确定</button></div></div>`;return h}
+function bindCalEvents(o){o.querySelector('#calPrev').addEventListener('click',()=>{calMonth--;if(calMonth<0){calMonth=11;calYear--}showCalendarModal()});o.querySelector('#calNext').addEventListener('click',()=>{calMonth++;if(calMonth>11){calMonth=0;calYear++}showCalendarModal()});o.querySelectorAll('.cal-day').forEach(d=>{d.addEventListener('click',()=>{const[y,m,d_]=d.dataset.date.split('-').map(Number);state.currentDate=new Date(y,m-1,d_);showCalendarModal()})});o.querySelector('#calToday').addEventListener('click',()=>{state.currentDate=new Date();showCalendarModal()});o.querySelector('#calConfirm').addEventListener('click',()=>{o.parentElement.remove();updateDateDisplay();renderCurrentView();if(calCallback)calCallback(state.currentDate)})}
+function renderCurrentView(){if(state.activeView==='todo')renderTodos();else if(state.activeView==='expense')renderExpenses();else if(state.activeView==='calorie')renderCalories();else if(state.activeView==='dance')renderDance();else if(state.activeView==='ootd')renderOOTD();else if(state.activeView==='memo')renderMemos()}
+
+// ==================== 日期导航 ====================
+function goToDate(d){state.currentDate=new Date(d);updateDateDisplay();renderCurrentView()}
+function updateDateDisplay(){const d=state.currentDate;document.getElementById('weekday').textContent=getWeekday(d);document.getElementById('dateStr').textContent=formatDate(d);document.getElementById('todayBadge').style.display=isToday(d)?'inline-block':'none';if(isToday(d)&&state.activeView==='todo'){document.getElementById('greeting').textContent=getGreeting();document.getElementById('subGreeting').textContent=getSubGreeting()}else if(state.activeView==='todo'){document.getElementById('greeting').textContent='我的待办';document.getElementById('subGreeting').textContent=formatDate(d)}}
+function setFilter(f){state.activeFilter=f;document.querySelectorAll('#filterTabs .filter-tab').forEach(b=>b.classList.remove('active'));document.querySelector(`#filterTabs [data-filter="${f}"]`)?.classList.add('active');renderTodos()}
+
+// ==================== 事件绑定 ====================
+document.getElementById('addBtn').addEventListener('click',addTodo);
+document.getElementById('todoInput').addEventListener('keydown',e=>{if(e.key==='Enter')addTodo()});
+document.getElementById('prevDayBtn').addEventListener('click',()=>{const d=new Date(state.currentDate);d.setDate(d.getDate()-1);goToDate(d)});
+document.getElementById('nextDayBtn').addEventListener('click',()=>{const d=new Date(state.currentDate);d.setDate(d.getDate()+1);goToDate(d)});
+document.getElementById('calendarBtn').addEventListener('click',()=>openCalendar());
+document.getElementById('dateDisplay').addEventListener('click',()=>openCalendar());
+document.querySelectorAll('#filterTabs .filter-tab').forEach(b=>b.addEventListener('click',()=>setFilter(b.dataset.filter)));
+document.getElementById('priorityRow').addEventListener('click',e=>{const p=e.target.closest('.pill');if(!p)return;document.querySelectorAll('#priorityRow .pill').forEach(pp=>pp.classList.remove('selected'));p.classList.add('selected');state.selectedPriority=p.dataset.priority});
+document.getElementById('tagRow').addEventListener('click',e=>{const p=e.target.closest('.pill');if(!p)return;document.querySelectorAll('#tagRow .pill').forEach(pp=>pp.classList.remove('selected'));p.classList.add('selected');state.selectedTag=p.dataset.tag});
+document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
+document.getElementById('alarmAddBtn').addEventListener('click',()=>openAlarmForm());
+document.getElementById('expenseAddBtn').addEventListener('click',()=>openExpenseForm());
+document.getElementById('danceAddBtn').addEventListener('click',()=>openDanceForm());
+document.getElementById('calorieAddBtn').addEventListener('click',()=>openCalorieForm());
+document.getElementById('ootdAddBtn').addEventListener('click',()=>openOOTDForm());
+document.getElementById('memoAddBtn').addEventListener('click',()=>openMemoForm());
+document.getElementById('readingAddBtn').addEventListener('click',()=>openReadingForm());
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='n'){e.preventDefault();document.getElementById('todoInput')?.focus()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleNextAlarm()});
+
+// ==================== 初始化 ====================
+window.onerror=function(msg,url,line){console.error('Workbench Error:',msg,'at line',line);return false};
+function init(){try{state.alarms=loadAlarms();initTheme();updateDateDisplay();switchView('todo');scheduleNextAlarm();document.getElementById('todoInput').focus()}catch(e){console.error('Init failed:',e);alert('初始化出错：'+e.message)}}
+
+// ==================== 主题切换 ====================
+function getSavedTheme(){return localStorage.getItem('app_theme')||'dark'}
+function applyTheme(theme){
+  document.documentElement.setAttribute('data-theme',theme);
+  document.getElementById('themeToggle').textContent=theme==='dark'?'☀️':'🌙';
+}
+function toggleTheme(){
+  const current=document.documentElement.getAttribute('data-theme');
+  const next=current==='dark'?'light':'dark';
+  localStorage.setItem('app_theme',next);
+  applyTheme(next);
+}
+function initTheme(){
+  applyTheme(getSavedTheme());
+  document.getElementById('themeToggle').addEventListener('click',toggleTheme);
+}
+init();
+</script>
+</body>
+</html>

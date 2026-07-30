@@ -1,0 +1,25 @@
+{
+  "name": "我的工作台",
+  "short_name": "工作台",
+  "description": "个人工作台 - 待办、闹钟、记账、饮食、穿搭、舞蹈、备忘录、读书笔记",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f0f14",
+  "theme_color": "#6c5ce7",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["productivity", "utilities"]
+}

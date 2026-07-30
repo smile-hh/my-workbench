@@ -175,13 +175,11 @@ textarea.form-input{height:auto;padding:10px 14px;resize:vertical;min-height:60p
 .ring-bell{font-size:72px;animation:ringShake .5s ease infinite}
 @keyframes ringShake{0%,100%{transform:rotate(0)}10%{transform:rotate(15deg)}20%{transform:rotate(-15deg)}30%{transform:rotate(10deg)}40%{transform:rotate(-10deg)}50%{transform:rotate(5deg)}60%{transform:rotate(-5deg)}70%,100%{transform:rotate(0)}}
 .ring-label{font-size:22px;font-weight:700;margin:16px 0 4px}
-.ring-time{font-size:16px;color:var(--text-secondary);margin-bottom:12px}
-.ring-date{font-size:13px;color:var(--text-muted);margin-bottom:24px}
-.ring-waves{display:flex;gap:12px;margin-bottom:32px}
-.ring-wave{width:6px;height:40px;background:var(--accent2);border-radius:3px;animation:wave .8s ease infinite}
-.ring-wave:nth-child(2){animation-delay:.1s;height:55px}.ring-wave:nth-child(3){animation-delay:.2s;height:30px}
-.ring-wave:nth-child(4){animation-delay:.3s;height:50px}.ring-wave:nth-child(5){animation-delay:.4s;height:35px}
-@keyframes wave{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.4)}}
+.ring-time{font-size:16px;color:var(--text-secondary);margin-bottom:6px}
+.ring-tone-info{font-size:13px;color:var(--text-muted);margin-bottom:20px}
+.ring-btns{display:flex;flex-direction:column;gap:12px;width:100%;max-width:260px}
+.ring-snooze{padding:12px 36px;border-radius:30px;border:2px solid var(--accent);background:transparent;color:var(--accent);font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;transition:var(--transition)}
+.ring-snooze:active{transform:scale(.95);background:var(--tag-bg)}
 .ring-dismiss{padding:14px 48px;border-radius:30px;border:none;background:linear-gradient(135deg,#f0932b,#e84393);color:white;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit;transition:var(--transition)}
 .ring-dismiss:active{transform:scale(.95)}
 .repeat-badge{font-size:10px;padding:2px 6px;border-radius:6px;background:rgba(240,147,43,.15);color:var(--accent2);font-weight:600;margin-left:4px}
@@ -725,39 +723,99 @@ function renderAlarms(){
   updateAlarmBadge();
   if(sorted.length===0){list.innerHTML=`<div class="empty-state"><div class="empty-icon">⏰</div><div class="empty-title">还没有闹钟</div><div class="empty-desc">点击右上角 + 添加新闹钟</div></div>`;return}
   list.innerHTML=sorted.map(a=>{const dt=new Date(a.datetime),isRec=a.repeat&&a.repeat!=='none',fired=!isRec&&dt<=now;const statusText=isRec?REPEAT_LABELS[a.repeat]:(fired?'已过期':'即将提醒'),statusCls=isRec?'upcoming':(fired?'passed':'upcoming');
-    return`<div class="list-item ${fired&&!isRec?'fired':''}" style="opacity:${fired&&!isRec?'.45':'1'}"><div class="alarm-icon">${fired&&!isRec?'🔕':'🔔'}</div><div class="todo-content"><div class="todo-text">${escapeHtml(a.label||'闹钟')}</div><div class="todo-meta"><span class="tag">${timeStr(dt)}</span><span class="tag" style="background:rgba(240,147,43,.12);color:var(--accent2)">${statusText}</span></div></div><button class="delete-btn" style="opacity:1" onclick="deleteAlarm('${a.id}')">✕</button></div>`}).join('')}
+    const ringtone=a.ringtone||ALARM_DEFAULTS.ringtone;
+    const snoozeInterval=a.snoozeInterval!=null?a.snoozeInterval:ALARM_DEFAULTS.snoozeInterval;
+    const extTags=[`<span class="tag" style="background:rgba(155,89,182,.1);color:#9b59b6">🔊${RINGTONE_LABELS[ringtone]||ringtone}</span>`];
+    if(snoozeInterval>0)extTags.push(`<span class="tag" style="background:rgba(46,204,113,.1);color:#2ecc71">🔄${SNOOZE_OPTIONS[snoozeInterval]||snoozeInterval+'分钟'}</span>`);
+    return`<div class="list-item ${fired&&!isRec?'fired':''}" style="opacity:${fired&&!isRec?'.45':'1'};cursor:pointer" onclick="openAlarmForm(state.alarms.find(al=>al.id==='${a.id}'))"><div class="alarm-icon">${fired&&!isRec?'🔕':'🔔'}</div><div class="todo-content"><div class="todo-text">${escapeHtml(a.label||'闹钟')}</div><div class="todo-meta"><span class="tag">${timeStr(dt)}</span><span class="tag" style="background:rgba(240,147,43,.12);color:var(--accent2)">${statusText}</span>${extTags.join('')}</div></div><button class="delete-btn" style="opacity:1" onclick="event.stopPropagation();deleteAlarm('${a.id}')">✕</button></div>`}).join('')}
 function updateAlarmBadge(){const now=new Date();const upcoming=state.alarms.filter(a=>{if(a.repeat&&a.repeat!=='none')return true;return new Date(a.datetime)>now}).length;const badge=document.getElementById('alarmBadge');if(upcoming>0){badge.style.display='flex';badge.textContent=upcoming}else{badge.style.display='none'}}
 function deleteAlarm(id){state.alarms=state.alarms.filter(a=>a.id!==id);saveAlarms(state.alarms);scheduleNextAlarm();renderAlarms()}
 function openAlarmForm(editAlarm){
   const ex=document.getElementById('alarmFormOverlay');if(ex)ex.remove();
   const overlay=document.createElement('div');overlay.className='modal-overlay';overlay.id='alarmFormOverlay';
   const edt=editAlarm?new Date(editAlarm.datetime):null;
+  const curRingtone=editAlarm?(editAlarm.ringtone||ALARM_DEFAULTS.ringtone):ALARM_DEFAULTS.ringtone;
+  const curDuration=editAlarm?(editAlarm.ringDuration||ALARM_DEFAULTS.ringDuration):ALARM_DEFAULTS.ringDuration;
+  const curSnooze=editAlarm?(editAlarm.snoozeInterval!=null?editAlarm.snoozeInterval:ALARM_DEFAULTS.snoozeInterval):ALARM_DEFAULTS.snoozeInterval;
   overlay.innerHTML=`<div class="form-modal" onclick="event.stopPropagation()"><div class="form-title">${editAlarm?'编辑闹钟':'新建闹钟'}</div>
     <div class="form-row"><div class="form-group"><label class="form-label">日期</label><input type="date" class="form-input" id="afDate" value="${edt?dateStr(edt):dateStr(new Date())}"></div>
     <div class="form-group"><label class="form-label">时间</label><input type="time" class="form-input" id="afTime" value="${edt?timeStr(edt):'09:00'}"></div></div>
     <div class="form-group"><label class="form-label">标签</label><input type="text" class="form-input" id="afLabel" placeholder="例如：开会、起床、吃药..." value="${editAlarm?escapeHtml(editAlarm.label||''):''}"></div>
     <div class="form-group"><label class="form-label">重复</label><select class="form-select" id="afRepeat">${Object.entries(REPEAT_LABELS).map(([k,v])=>`<option value="${k}" ${editAlarm&&editAlarm.repeat===k?'selected':''}>${v}</option>`).join('')}</select></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">🔊 铃声</label><select class="form-select" id="afRingtone">${Object.entries(RINGTONE_LABELS).map(([k,v])=>`<option value="${k}" ${curRingtone===k?'selected':''}>${v}</option>`).join('')}</select></div>
+    <div class="form-group"><label class="form-label">⏱️ 响铃时长</label><select class="form-select" id="afDuration">${Object.entries(RING_DURATION_OPTIONS).map(([k,v])=>`<option value="${k}" ${curDuration===parseInt(k)?'selected':''}>${v}</option>`).join('')}</select></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">🔄 再响间隔</label><select class="form-select" id="afSnooze">${Object.entries(SNOOZE_OPTIONS).map(([k,v])=>`<option value="${k}" ${curSnooze===parseInt(k)?'selected':''}>${v}</option>`).join('')}</select></div></div>
     <div class="cal-actions"><button class="cal-btn secondary" id="afCancel">取消</button><button class="cal-btn primary" id="afSave">${editAlarm?'更新':'保存'}</button></div></div>`;
   document.body.appendChild(overlay);overlay.addEventListener('click',()=>overlay.remove());
   document.getElementById('afCancel').addEventListener('click',()=>overlay.remove());
   document.getElementById('afSave').addEventListener('click',()=>{
     const dv=document.getElementById('afDate').value,tv=document.getElementById('afTime').value,label=document.getElementById('afLabel').value.trim(),repeat=document.getElementById('afRepeat').value;
+    const ringtone=document.getElementById('afRingtone').value,ringDuration=parseInt(document.getElementById('afDuration').value)||ALARM_DEFAULTS.ringDuration,snoozeInterval=parseInt(document.getElementById('afSnooze').value);
     if(!dv||!tv)return;
-    const alarm={id:editAlarm?editAlarm.id:genId('alarm'),label:label||'闹钟',datetime:new Date(`${dv}T${tv}:00`).toISOString(),repeat,createdAt:editAlarm?editAlarm.createdAt:new Date().toISOString()};
+    const alarm={id:editAlarm?editAlarm.id:genId('alarm'),label:label||'闹钟',datetime:new Date(`${dv}T${tv}:00`).toISOString(),repeat,ringtone,ringDuration,snoozeInterval,createdAt:editAlarm?editAlarm.createdAt:new Date().toISOString()};
     if(editAlarm)state.alarms=state.alarms.map(a=>a.id===alarm.id?alarm:a);else state.alarms.push(alarm);
     saveAlarms(state.alarms);scheduleNextAlarm();renderAlarms();overlay.remove();
   });
 }
 
-let audioCtx=null;
-function playAlarmSound(){try{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();const b=(f,t,d)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.01,t+d);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+d)};const n=audioCtx.currentTime;for(let i=0;i<8;i++)b(i%2===0?880:660,n+i*.55,.35)}catch(e){}}
+// ==================== 闹钟铃声引擎 ====================
+const RINGTONE_LABELS={classic:'经典',rising:'渐进',urgent:'急促',gentle:'柔和',melody:'旋律'};
+const RING_DURATION_OPTIONS={30:'30秒',60:'1分钟',120:'2分钟',300:'5分钟'};
+const SNOOZE_OPTIONS={0:'关闭',1:'1分钟',5:'5分钟',10:'10分钟',15:'15分钟',30:'30分钟'};
+const ALARM_DEFAULTS={ringtone:'classic',ringDuration:60,snoozeInterval:5};
+
+let audioCtx=null,ringStopTimer=null,ringLoopId=null;
+function stopAlarmSound(){if(ringStopTimer)clearTimeout(ringStopTimer);ringStopTimer=null;if(ringLoopId)clearInterval(ringLoopId);ringLoopId=null;if(audioCtx){audioCtx.close();audioCtx=null;}}
+function playAlarmSound(ringtone,ringDuration){
+  stopAlarmSound();
+  try{
+    audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+    const n=audioCtx.currentTime,noteLen=.35,gap=.55;
+    const b=(f,t,d,type='sine')=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.01,t+d);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+d)};
+
+    function playPattern(){
+      const t=audioCtx.currentTime;
+      switch(ringtone){
+        case'urgent':
+          for(let i=0;i<16;i++)b(1200,t+i*.22,.1);break;
+        case'rising':
+          b(440,t,.4);b(554,t+.45,.4);b(659,t+.9,.4);b(880,t+1.35,.4);b(1100,t+1.8,.4);break;
+        case'gentle':
+          for(let i=0;i<6;i++){const f=[523,587,659,698,784,880][i%6];b(f,t+i*.6,.5,'triangle');}break;
+        case'melody':
+          const mel=[523,587,659,523,523,587,659,523,659,698,784,659,698,784];mel.forEach((f,i)=>b(f,t+i*.4,.3));break;
+        default: // classic
+          for(let i=0;i<8;i++)b(i%2===0?880:660,t+i*gap,noteLen);
+      }
+    }
+    playPattern();
+    const patternDuration={'classic':8*gap+noteLen,'rising':2.3,'urgent':16*.22+.1,'gentle':6*.6+.5,'melody':14*.4+.3}[ringtone]||4.4;
+    ringLoopId=setInterval(playPattern,patternDuration*1000);
+    // 自动停止
+    ringStopTimer=setTimeout(()=>{stopAlarmSound();const ro=document.getElementById('ringOverlay');if(ro)ro.remove();},ringDuration*1000);
+  }catch(e){}
+}
+
+// ==================== 闹钟触发 ====================
 function triggerAlarm(alarm){
   if('Notification'in window&&Notification.permission==='default')Notification.requestPermission();
   if('Notification'in window&&Notification.permission==='granted')new Notification(alarm.label,{body:`闹钟 — ${timeStr(new Date(alarm.datetime))}`,icon:'🔔'});
   const overlay=document.createElement('div');overlay.className='ring-overlay';overlay.id='ringOverlay';
-  overlay.innerHTML=`<div class="ring-bell">🔔</div><div class="ring-waves"><div class="ring-wave"></div><div class="ring-wave"></div><div class="ring-wave"></div><div class="ring-wave"></div><div class="ring-wave"></div></div><div class="ring-label">${escapeHtml(alarm.label)}</div><div class="ring-time">⏰ ${timeStr(new Date(alarm.datetime))}</div><div class="ring-date">${formatDate(new Date(alarm.datetime))}</div><button class="ring-dismiss" id="dismissAlarm">关闭闹钟</button>`;
-  document.body.appendChild(overlay);playAlarmSound();
-  document.getElementById('dismissAlarm').addEventListener('click',()=>{overlay.remove();if(audioCtx)audioCtx.close();audioCtx=null;});
+  const ringtone=alarm.ringtone||ALARM_DEFAULTS.ringtone;
+  const ringDuration=alarm.ringDuration||ALARM_DEFAULTS.ringDuration;
+  const snoozeInterval=alarm.snoozeInterval!=null?alarm.snoozeInterval:ALARM_DEFAULTS.snoozeInterval;
+  overlay.innerHTML=`<div class="ring-bell">🔔</div><div class="ring-label">${escapeHtml(alarm.label)}</div><div class="ring-time">⏰ ${timeStr(new Date(alarm.datetime))}</div><div class="ring-tone-info">🔊 ${RINGTONE_LABELS[ringtone]} · ${RING_DURATION_OPTIONS[ringDuration]||ringDuration+'秒'}</div><div class="ring-btns"><button class="ring-snooze" id="snoozeAlarm"${snoozeInterval<=0?' style="display:none"':''}>⏱️ 再响（${SNOOZE_OPTIONS[snoozeInterval]||snoozeInterval+'分钟'}）</button><button class="ring-dismiss" id="dismissAlarm">关闭闹钟</button></div>`;
+  document.body.appendChild(overlay);
+  playAlarmSound(ringtone,ringDuration);
+  document.getElementById('dismissAlarm').addEventListener('click',()=>{stopAlarmSound();overlay.remove();});
+  if(snoozeInterval>0){
+    document.getElementById('snoozeAlarm').addEventListener('click',()=>{
+      stopAlarmSound();overlay.remove();
+      const snoozeTime=new Date(Date.now()+snoozeInterval*60000);
+      alarm.datetime=snoozeTime.toISOString();alarm.repeat='none';
+      saveAlarms(state.alarms);scheduleNextAlarm();renderAlarms();
+    });
+  }
 }
 
 function scheduleNextAlarm(){
